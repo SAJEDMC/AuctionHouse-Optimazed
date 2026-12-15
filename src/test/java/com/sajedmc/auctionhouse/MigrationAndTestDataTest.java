@@ -22,7 +22,7 @@ class MigrationAndTestDataTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        plugin = MockBukkit.load(AuctionHouseOptimazed.class);
+        plugin = TestPluginLoader.load(server);
     }
 
     @AfterEach
