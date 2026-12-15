@@ -39,6 +39,7 @@ Designed from the ground up with database transactions, optimistic locking (`CAS
 - **Java Runtime**: Java `21` for Paper 1.21.x. Newer Minecraft/Paper releases may require a newer Java runtime (for example, Java 25 on 26.1.x); the plugin bytecode remains Java 21 compatible.
 - **Compatibility scope**: Paper and forks that preserve the Paper API from 1.21.1 onward are the target. Spigot is not supported because the plugin uses Paper-specific APIs. Very old 1.21 releases before 1.21.1 are not covered.
 - **Optional Plugins**: Vault (+ any Vault economy plugin), PlayerPoints, CoinsEngine, TokenManager, GemsEconomy, PlaceholderAPI, zMenu.
+- **MySQL / MariaDB**: Paper automatically resolves MariaDB Connector/J `3.5.2` from the `libraries` entry in `plugin.yml`. The connector is not bundled into the plugin JAR and supports both MySQL and MariaDB servers.
 
 ---
 
@@ -47,8 +48,9 @@ Designed from the ground up with database transactions, optimistic locking (`CAS
 1. Download or build `AuctionHouse-Optimazed-1.0.0.jar`.
 2. Place the JAR into your server's `plugins/` folder.
 3. (Optional) Install `Vault` and an economy plugin (or `PlayerPoints`, `CoinsEngine`, `PlaceholderAPI`, `zMenu`).
-4. Start the server once to generate all default YAML files in `plugins/AuctionHouseOptimazed/`.
-5. Configure `database.yml`, `economy.yml`, `taxes.yml`, and `messages.yml` to your liking, then run `/ah reload`.
+4. Start the Paper server with internet access so Paper can resolve the MariaDB Connector/J library when MySQL or MariaDB storage is selected.
+5. Start the server once to generate all default YAML files in `plugins/AuctionHouseOptimazed/`.
+6. Configure `database.yml`, `economy.yml`, `taxes.yml`, and `messages.yml` to your liking, then run `/ah reload`.
 
 ---
 
@@ -165,6 +167,8 @@ AuctionHouse Optimazed supports **17 economy backends** out of the box plus a cu
 
 ## MySQL / MariaDB Setup
 
+Both database modes use MariaDB Connector/J `3.5.2`, which supports MySQL and MariaDB servers. Paper downloads the LGPL-licensed driver as a separate runtime library using the `libraries` entry in `plugin.yml`; it is not bundled into the AuctionHouse JAR. The server needs internet access on first startup (or the dependency must already be cached by Paper).
+
 Edit `database.yml`:
 ```yaml
 database:
@@ -260,7 +264,7 @@ Place your portable `.json` or `.yml` migration file inside `plugins/AuctionHous
 | **Paper 1.21.1 production API + Paper 1.21.11 / MockBukkit 4.116.3 tests** | Configured | Main compilation checks the minimum API; tests use the matching 1.21.11 MockBukkit baseline |
 | **MockBukkit scheduler isolation** | Configured | Async, entity, and region callbacks run deterministically in tests; repeating tasks are disabled in MockBukkit; the concurrency test uses independent workers; Paper/Folia schedulers remain unchanged |
 | **SQLite (HikariCP + Migrations + CAS)** | Implemented | Automated tests are included; full CI verification is still required |
-| **MySQL / MariaDB** | Compiled / Implemented | JDBC drivers & HikariCP pool implemented; requires live DB server for runtime test |
+| **MySQL / MariaDB** | Implemented | MariaDB Connector/J 3.5.2 is resolved by Paper as a separate runtime library and supports both server families; requires live DB server for runtime test |
 | **Redis (Jedis Pub/Sub + Distributed Lock)** | Compiled / Implemented | Jedis 5.2.0 client implemented; requires live Redis server for runtime test |
 | **Paper 1.21.1–1.21.11** | Targeted | Main code compiles against the oldest supported API; server runtime is Java 21 |
 | **Paper 26.1.x+** | Compatibility target | `api-version: 1.21` and Java 21 bytecode; the server itself requires Java 25 on 26.x; verify each newer Paper line before production use |
@@ -300,3 +304,12 @@ Commands (requires `auctionhouse.admin.update`, granted to operators by default)
 - `/ah update install` downloads and validates the matching JAR, then stages it in `plugins/update`.
 
 The updater never replaces the currently loaded JAR. Restart the server after a successful download so Paper can apply the staged update. Use a trusted repository and publish the final shaded JAR as a GitHub Release asset. If GitHub supplies a SHA-256 digest for the asset, the updater verifies it before staging.
+
+
+---
+
+## License and redistribution
+
+The original AuctionHouse Optimazed code and project-authored documentation are distributed under the custom All Rights Reserved terms in `LICENSE` (`LicenseRef-AuctionHouse-ARR`). The license holder name must be completed in that file before public release. Third-party components are excluded from this custom license and remain governed by their own terms; see `THIRD-PARTY-NOTICES.md`.
+
+Paper downloads MariaDB Connector/J 3.5.2 as a separate runtime library using the `libraries` entry in `plugin.yml`. It is not bundled into the plugin JAR. This connector is LGPL-2.1-or-later and supports both MySQL and MariaDB database servers.

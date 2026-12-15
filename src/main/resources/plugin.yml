@@ -4,6 +4,8 @@ main: com.sajedmc.auctionhouse.AuctionHouseOptimazed
 api-version: '1.21'
 authors: [ sajedmc ]
 description: Professional, high-performance, anti-dupe AuctionHouse plugin for Paper servers.
+libraries:
+  - org.mariadb.jdbc:mariadb-java-client:3.5.2
 softdepend:
   - Vault
   - PlayerPoints

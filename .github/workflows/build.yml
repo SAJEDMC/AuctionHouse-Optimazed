@@ -37,6 +37,16 @@ jobs:
           jar tf "$JAR_FILE" | grep -q "plugin.yml"
           jar tf "$JAR_FILE" | grep -q "com/sajedmc/auctionhouse/AuctionHouseOptimazed.class"
           jar tf "$JAR_FILE" | grep -q "META-INF/services/java.sql.Driver"
+          jar tf "$JAR_FILE" | grep -q "META-INF/LICENSE-AuctionHouse-Optimazed.txt"
+          jar tf "$JAR_FILE" | grep -q "META-INF/THIRD-PARTY-NOTICES.md"
+          if jar tf "$JAR_FILE" | grep -q '^com/mysql/cj/'; then
+            echo "MySQL Connector/J must not be bundled in the ARR release JAR."
+            exit 1
+          fi
+          if jar tf "$JAR_FILE" | grep -q '^org/mariadb/jdbc/'; then
+            echo "MariaDB Connector/J must be resolved by Paper as an external library."
+            exit 1
+          fi
 
       - name: Upload test reports on failure
         if: failure()

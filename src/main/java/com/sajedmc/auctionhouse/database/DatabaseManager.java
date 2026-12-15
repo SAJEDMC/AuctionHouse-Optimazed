@@ -67,8 +67,10 @@ public final class DatabaseManager {
             String username = dbCfg.getString("mysql.username", "root");
             String password = dbCfg.getString("mysql.password", "");
             boolean useSsl = dbCfg.getBoolean("mysql.use-ssl", false);
-            String driverPrefix = databaseType == DatabaseType.MARIADB ? "jdbc:mariadb://" : "jdbc:mysql://";
-            String jdbcUrl = driverPrefix + host + ":" + port + "/" + database + "?useSSL=" + useSsl + "&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf8";
+            // MariaDB Connector/J supports both MariaDB and MySQL servers.
+            // Use its native URL scheme for either configured database type.
+            String jdbcUrl = "jdbc:mariadb://" + host + ":" + port + "/" + database
+                    + "?useSSL=" + useSsl + "&useUnicode=true&characterEncoding=utf8";
             initFromUrl(databaseType, jdbcUrl, username, password, maxPool, minIdle, connTimeout);
         }
         runMigrations();

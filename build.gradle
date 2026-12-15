@@ -69,8 +69,6 @@ dependencies {
     // Runtime dependencies (bundled in universal JAR)
     implementation 'com.zaxxer:HikariCP:6.2.1'
     implementation 'org.xerial:sqlite-jdbc:3.49.1.0'
-    implementation 'com.mysql:mysql-connector-j:9.2.0'
-    implementation 'org.mariadb.jdbc:mariadb-java-client:3.5.2'
     implementation 'redis.clients:jedis:5.2.0'
     implementation 'com.google.code.gson:gson:2.11.0'
 
@@ -99,6 +97,18 @@ processResources {
     filteringCharset = 'UTF-8'
     filesMatching('plugin.yml') {
         expand(props)
+    }
+
+    // Carry the project's custom license and third-party notices with the release JAR.
+    from(rootProject.file('LICENSE')) {
+        into 'META-INF'
+        rename { 'LICENSE-AuctionHouse-Optimazed.txt' }
+    }
+    from(rootProject.file('THIRD-PARTY-NOTICES.md')) {
+        into 'META-INF'
+    }
+    from(rootProject.file('THIRD-PARTY-LICENSES')) {
+        into 'META-INF/third-party-licenses'
     }
 }
 
