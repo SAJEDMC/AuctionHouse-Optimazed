@@ -5,6 +5,7 @@ plugins {
 
 group = 'com.sajedmc.auctionhouse'
 version = project.property('pluginVersion')
+def paperApiVersion = project.property('paperApiVersion')
 
 java {
     toolchain {
@@ -45,8 +46,8 @@ repositories {
 }
 
 dependencies {
-    // Paper API 1.21.4 baseline (compileOnly)
-    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    // Keep compile and test APIs aligned with MockBukkit 4.116.3 (Paper API 1.21.11).
+    compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
 
     // Economy & Plugin Integrations (compileOnly - never shaded)
     compileOnly('com.github.MilkBowl:VaultAPI:1.7.1') {
@@ -72,7 +73,7 @@ dependencies {
     implementation 'redis.clients:jedis:5.2.0'
 
     // Testing dependencies
-    testImplementation 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    testImplementation "io.papermc.paper:paper-api:${paperApiVersion}"
     testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

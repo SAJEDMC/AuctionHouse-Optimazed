@@ -1,6 +1,6 @@
 # AuctionHouse Optimazed `1.0.0`
 
-A professional, modular, anti-dupe **AuctionHouse** plugin for **Paper** servers built with **Java 25** targeting **Java 21 bytecode** (`--release 21`) against **Paper API 1.21.4**.
+A professional, modular, anti-dupe **AuctionHouse** plugin for **Paper** servers built with **Java 25** targeting **Java 21 bytecode** (`--release 21`) against **Paper API 1.21.11** (matching MockBukkit 4.116.3).
 
 Designed from the ground up with database transactions, optimistic locking (`CAS`), Redis distributed locks, a crash-safe Transaction Saga recovery journal, multi-currency economy support, modular YAML customization, and Folia-aware Paper schedulers.
 
@@ -35,7 +35,7 @@ Designed from the ground up with database transactions, optimistic locking (`CAS
 
 ## Requirements
 
-- **Minecraft Server**: Paper `1.21.4+` (built against `io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT` with `--release 21`).
+- **Minecraft Server**: Paper `1.21.11+` recommended (built against `io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT` with `--release 21`).
   - *Note*: Paper `26.x` servers require **Java 25** at runtime; Paper `1.21.x` servers run on **Java 21+**.
 - **Optional Plugins**: Vault (+ any Vault economy plugin), PlayerPoints, CoinsEngine, TokenManager, GemsEconomy, PlaceholderAPI, zMenu.
 
@@ -256,9 +256,9 @@ Place your portable `.json` or `.yml` migration file inside `plugins/AuctionHous
 | Target / Subsystem | Status | Verification Scope |
 | :--- | :--- | :--- |
 | **JDK 25 Build + `--release 21` Bytecode** | Verified | Built & compiled cleanly with Temurin JDK 25 producing Java 21 class files |
-| **Paper 1.21.4 API + MockBukkit 4.0.0** | Tested | Automated JUnit 5 + MockBukkit suite executed against SQLite |
+| **Paper 1.21.11 API + MockBukkit 4.116.3** | Configured | Paper API compile and test dependencies use the same version to avoid MockBukkit registry/material mismatches |
 | **SQLite (HikariCP + Migrations + CAS)** | Tested | Verified in automated unit & integration tests |
 | **MySQL / MariaDB** | Compiled / Implemented | JDBC drivers & HikariCP pool implemented; requires live DB server for runtime test |
 | **Redis (Jedis Pub/Sub + Distributed Lock)** | Compiled / Implemented | Jedis 5.2.0 client implemented; requires live Redis server for runtime test |
-| **Paper 1.21.x / 1.22.x / 26.1.2 / 26.4** | Targeted (Java 21 bytecode) | Compatible with Paper 1.21.4 baseline API; live server startup on 26.x requires testing on a Paper 26.x server running Java 25 |
+| **Paper 1.21.11+ / 1.22.x / 26.x** | Targeted (Java 21 bytecode) | Compiled against Paper 1.21.11; live server startup on newer major versions requires testing on the corresponding Paper server |
 | **Folia** | Scheduler-ready (`folia-supported` omitted) | Uses Paper's `GlobalRegionScheduler`, `RegionScheduler`, `EntityScheduler`, and `AsyncScheduler`; `folia-supported: true` intentionally omitted from `plugin.yml` until tested on a live Folia server |

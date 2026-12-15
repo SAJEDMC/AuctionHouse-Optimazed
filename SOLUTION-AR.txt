@@ -1,0 +1,20 @@
+الحل المطبق
+============
+
+سبب فشل الاختبارات كان عدم تطابق إصدارات Paper API وMockBukkit:
+- MockBukkit 4.116.3 مبني على Paper API 1.21.11.
+- المشروع كان يفرض Paper API 1.21.4 في اعتمادَي compileOnly وtestImplementation.
+
+التعديل:
+- إضافة paperApiVersion=1.21.11-R0.1-SNAPSHOT إلى gradle.properties.
+- استخدام المتغير نفسه في compileOnly وtestImplementation داخل build.gradle لضمان عدم اختلاف الإصدارين لاحقاً.
+- تحديث توثيق README ليتوافق مع إصدار API الحالي.
+- إعادة تفعيل صلاحية تشغيل gradlew.
+
+أمر التحقق على جهاز متصل بالإنترنت ويحتوي JDK 25:
+  ./gradlew clean test shadowJar --no-daemon --stacktrace
+
+ملاحظة التحقق في بيئة إعداد الملف:
+لم أتمكن من تشغيل Gradle هنا لأن Gradle Wrapper يحتاج تنزيل Gradle 9.9.4 من services.gradle.org،
+والاتصال الخارجي غير متاح في بيئة التنفيذ. لذلك لم أؤكد نجاح الاختبارات بعد تطبيق الإصلاح؛
+التغيير يعالج عدم التطابق المحدد في سجل الخطأ، ويجب تأكيد النتيجة بتشغيل الأمر أعلاه في CI.
