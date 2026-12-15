@@ -6,10 +6,11 @@ plugins {
 group = 'com.sajedmc.auctionhouse'
 version = project.property('pluginVersion')
 def paperApiVersion = project.property('paperApiVersion')
+def testPaperApiVersion = project.property('testPaperApiVersion')
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
@@ -46,7 +47,7 @@ repositories {
 }
 
 dependencies {
-    // Keep production and test APIs aligned with Paper 26.1.2 / MockBukkit v26.1.2.
+    // Compile against the oldest supported Paper API so the resulting plugin can run on newer Paper releases.
     compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
 
     // Economy & Plugin Integrations (compileOnly - never shaded)
@@ -74,8 +75,10 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.11.0'
 
     // Testing dependencies
-    testImplementation "io.papermc.paper:paper-api:${paperApiVersion}"
-    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v26.1.2:4.115.0'
+    // Keep tests on the Paper 1.21.11 baseline used by MockBukkit 4.116.3.
+    // Main sources are still compiled only against Paper 1.21.1 above.
+    testImplementation "io.papermc.paper:paper-api:${testPaperApiVersion}"
+    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3'
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation('com.github.MilkBowl:VaultAPI:1.7.1') {
@@ -86,7 +89,7 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release.set(25)
+    options.release.set(21)
     options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:unchecked'])
 }
 

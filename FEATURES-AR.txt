@@ -3,8 +3,8 @@ AuctionHouse Optimazed — دعم Vault والمحدّث الذاتي
 
 ملاحظة إصدار Minecraft
 ----------------------
-تم ضبط المشروع على Paper API `26.1.2.build.74-stable`، مع `api-version: '26.1.2'`، وJava 25.
-تمت مزامنة اعتماد MockBukkit إلى `mockbukkit-v26.1.2:4.115.0` واعتماد JUnit Jupiter إلى 6.1.2.
+تم ضبط المشروع على Paper API `1.21.1-R0.1-SNAPSHOT` كحد أدنى، مع `api-version: '1.21'`، وJava 21 bytecode.
+تمت مزامنة اعتماد MockBukkit إلى `mockbukkit-v1.21:4.116.3` مع Paper API للاختبارات `1.21.11-R0.1-SNAPSHOT` واعتماد JUnit Jupiter إلى 6.1.2.
 
 1) اقتصاد Vault
 ---------------
@@ -76,4 +76,6 @@ updates:
 - يتم تحديد مجلد `plugins/update` عبر المجلد الأب لمجلد بيانات الإضافة (`getDataFolder()`).
 - يتم تحديد اسم ملف JAR الجاري تحميله من `ProtectionDomain/CodeSource` مع التحقق من أنه ملف JAR موجود.
 - لم يتم استبدال ملف الإضافة الجاري تشغيله؛ يظل التحديث في `plugins/update` ليُطبّق بعد إعادة التشغيل.
-- لم يتم تشغيل Gradle الكامل بعد هذا التصحيح في بيئة العمل الحالية (المتاح JDK 21، والمشروع يتطلب JDK 25).
+- تم خفض Java toolchain وbytecode المستهدف إلى Java 21، حتى يعمل JAR على خوادم 1.21.x (وتستطيع خوادم 26.x تشغيل bytecode Java 21 مع Java Runtime المطلوب لها).
+- يعتمد compileOnly على Paper API 1.21.1 فقط، بينما يستخدم مسار الاختبارات Paper API 1.21.11 المطابق لـ MockBukkit 4.116.3.
+- لم يكتمل تشغيل Gradle في هذه البيئة لأن تنزيل Gradle 9.9.4 من services.gradle.org فشل بسبب عدم توفر DNS/اتصال خارجي.

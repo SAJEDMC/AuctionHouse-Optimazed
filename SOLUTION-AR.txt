@@ -1,30 +1,38 @@
-الإصلاحات في هذه النسخة
-======================
+تحديث التوافق مع إصدارات Minecraft/Paper
+========================================
 
-1) توحيد Paper API وMockBukkit
-- MockBukkit 4.116.3 في المشروع مبني على Paper API 1.21.11.
-- تمت مزامنة paperApiVersion في gradle.properties مع اعتمادَي compileOnly وtestImplementation.
+الهدف
+-----
+- دعم Paper 1.21.1 وما بعده، بدل قصر الإضافة على Paper 26.1.2.
+- الإبقاء على توافق ملف JAR مع Java 21 bytecode؛ خوادم Paper 26.x تستخدم Java Runtime الأحدث المطلوب من السيرفر، ويمكنها تحميل bytecode الأقدم.
+- لا يدعم المشروع Spigot الخالص لأنه يستخدم واجهات Paper مثل Lifecycle API وBrigadier وAsyncChatEvent وجدولة Paper/Folia.
 
-2) جعل الجدولة قابلة للاختبار
-- في بيئة MockBukkit فقط، ينفّذ runAsync المهمة على خيط الاستدعاء بدل الاعتماد على thread pool حقيقي، لتكون نتائج الاختبارات متوقعة.
-- تم إيقاف المهام الدورية داخل MockBukkit؛ لا يبدأ اختبار الوحدة حلقة انتهاء مزادات تعمل في الخلفية، وExpirationService.stop يتعامل مع عدم وجود مهمة.
-- callbacks الخاصة بالمنطقة والكيان تستمر مباشرة في MockBukkit.
-- على Paper/Folia الفعليين تبقى AsyncScheduler وGlobalRegionScheduler وRegionScheduler وEntityScheduler الأصلية دون تغيير.
-- اختبار الشراء المتزامن يشغّل مشترِيَيْن على عاملين منفصلين حتى يختبر سباقًا فعليًا وCAS في قاعدة البيانات.
+تعديلات التوافق
+---------------
+1. `gradle.properties`
+   - `paperApiVersion=1.21.1-R0.1-SNAPSHOT` هو الحد الأدنى المستخدم لترجمة كود الإضافة.
+   - `testPaperApiVersion=1.21.11-R0.1-SNAPSHOT` مخصص للاختبارات فقط، لمطابقة MockBukkit 4.116.3 المبني على Paper API 1.21.11.
+2. `build.gradle`
+   - Java toolchain = 21.
+   - `options.release = 21`، وبالتالي لا ينتج الكود bytecode يتطلب Java 25.
+   - MockBukkit للاختبارات: `mockbukkit-v1.21:4.116.3`.
+3. `plugin.yml`
+   - `api-version: '1.21'` لأن هذا هو الحد الأدنى المقبول في وصف الإضافة، وليس رقم بناء Paper أو رقم patch.
+4. GitHub Actions وREADME
+   - تم ضبط CI وتعليمات البناء إلى JDK 21 وتوضيح أن إصدارات Minecraft الأحدث قد تطلب Java Runtime أحدث من ذلك.
 
-3) تنظيف MockBukkit بين الاختبارات
-- قبل كل اختبار، يُزال أي MockBukkit server متبقٍ.
-- بعد كل اختبار، يُزال الخادم إذا كان ما زال نشطًا، وتُصفّر مراجع الاختبار.
-- Gradle مضبوط على worker واحد وتعطيل JUnit parallel execution لأن MockBukkit يحتفظ بخادم عام singleton.
+مراجعة API
+----------
+تم التحقق من Javadocs الخاصة بـ Paper 1.21.1 للواجهات التي يعتمد عليها الكود، ومنها LifecycleEvents/Brigadier، AsyncChatEvent، Paper schedulers، PlayerProfile/ProfileProperty، SkullMeta وJavaPlugin#getPluginMeta.
 
-التحقق والقيود
-==============
-- آخر سجل CI أظهر نجاح compileJava وshadowJar، لكنه أظهر أيضًا 6 اختبارات فاشلة و6 متخطاة، منها Already mocking.
-- MockBukkit يوثّق أن بعض عملياته غير المنفّذة ترمي UnimplementedOperationException فتظهر الاختبارات كـ SKIPPED؛ السجل المختصر لا يحدد اسم العملية التي سببت ذلك. (راجع https://github.com/MockBukkit/MockBukkit)
-- التغييرات الحالية تمنع تسرب المهام الدورية، تجعل callbacks حتمية، وتنظف الخادم الوهمي بين الاختبارات. لكنها لم تُتحقق بعد عبر تشغيل كامل لـ Gradle.
-- لم أتمكن من تشغيل Gradle محليًا في بيئة إعداد الملف: المتوفر JDK 21 فقط، بينما المشروع مضبوط على toolchain Java 25، وGradle 9.9.4 غير متاح محليًا.
+التحقق والحدود
+--------------
+- تمت مراجعة تغييرات إعدادات البناء ووصف الإضافة وواجهات Paper المستخدمة.
+- محاولة `./gradlew clean compileJava --no-daemon --stacktrace` لم تبدأ لأن Gradle Wrapper لم يتمكن من تنزيل Gradle 9.9.4: `UnknownHostException: services.gradle.org`.
+- لذلك لم يتم تأكيد `compileJava` أو `test` أو `shadowJar` في هذه الجلسة.
+- هذا الإعداد يستهدف Paper 1.21.1 وما بعده، مع استهداف Paper 26.1.x وما بعده عبر واجهات Paper العامة المشتركة. يتطلب سيرفر 26.x نفسه Java 25، مع أن ملف الإضافة مبني على bytecode Java 21. لا يمكن ضمان كل إصدار مستقبلي دون تشغيل CI واختبار سيرفر فعلي على إصدار البداية وإصدار حديث.
 
-شغّل في CI باستخدام JDK 25:
+أمر التحقق في GitHub Actions أو بيئة متصلة بالإنترنت وبـ JDK 21:
   ./gradlew clean test shadowJar --no-daemon --stacktrace
 
-لا تُعتبر الاختبارات ناجحة إلا عند ظهور BUILD SUCCESSFUL. إذا بقيت SKIPPED، أرفق تقرير build/reports/tests/test/index.html أو سجل الاختبارات مع stack trace؛ فالسجل الحالي لا يكشف العملية غير المدعومة تحديدًا.
+لا تعتبر النسخة مختبرة بالكامل إلا بعد ظهور BUILD SUCCESSFUL واجتياز الاختبارات، ثم تجربتها على خادم Paper 1.21.1 وخادم Paper حديث.

@@ -1,6 +1,6 @@
 # AuctionHouse Optimazed `1.0.0`
 
-A professional, modular, anti-dupe **AuctionHouse** plugin for **Paper 26.1.2** servers, built with **Java 25** (`--release 25`) against **Paper API 26.1.2** and the matching MockBukkit 26.1.2 test API.
+A professional, modular, anti-dupe **AuctionHouse** plugin for **Paper 1.21.1 and newer** servers, built as Java 21 bytecode against the oldest supported Paper API. The code is intended to remain binary-compatible with newer Paper releases, including 26.x, while server-side validation is still required for each major API line.
 
 Designed from the ground up with database transactions, optimistic locking (`CAS`), Redis distributed locks, a crash-safe Transaction Saga recovery journal, multi-currency economy support, modular YAML customization, and Folia-aware Paper schedulers.
 
@@ -35,9 +35,9 @@ Designed from the ground up with database transactions, optimistic locking (`CAS
 
 ## Requirements
 
-- **Minecraft Server**: Paper `26.1.2` (built against `io.papermc.paper:paper-api:26.1.2.build.74-stable`).
-- **Java Runtime**: Java `25` or newer, matching the Paper 26.1.2 server requirement.
-- **Compatibility note**: This build targets Paper `26.1.2`; compatibility with older Minecraft/Paper versions is not guaranteed.
+- **Minecraft Server**: Paper `1.21.1` or newer. The plugin is compiled against `io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT` and declares `api-version: 1.21`.
+- **Java Runtime**: Java `21` for Paper 1.21.x. Newer Minecraft/Paper releases may require a newer Java runtime (for example, Java 25 on 26.1.x); the plugin bytecode remains Java 21 compatible.
+- **Compatibility scope**: Paper and forks that preserve the Paper API from 1.21.1 onward are the target. Spigot is not supported because the plugin uses Paper-specific APIs. Very old 1.21 releases before 1.21.1 are not covered.
 - **Optional Plugins**: Vault (+ any Vault economy plugin), PlayerPoints, CoinsEngine, TokenManager, GemsEconomy, PlaceholderAPI, zMenu.
 
 ---
@@ -54,7 +54,7 @@ Designed from the ground up with database transactions, optimistic locking (`CAS
 
 ## Building From Source
 
-The build uses **JDK 25** to run **Gradle 9.9.4** and compiles Java sources with `--release 25` for Paper 26.1.2.
+The build uses **JDK 21** with **Gradle 9.9.4** and compiles Java sources with `--release 21`. Main sources compile against Paper API 1.21.1. Unit tests use Paper API 1.21.11 plus MockBukkit 4.116.3 to match the test harness, without raising the runtime API baseline of the plugin.
 
 ```bash
 ./gradlew clean test shadowJar
@@ -256,13 +256,14 @@ Place your portable `.json` or `.yml` migration file inside `plugins/AuctionHous
 
 | Target / Subsystem | Status | Verification Scope |
 | :--- | :--- | :--- |
-| **JDK 25 Build + `--release 25` Bytecode** | Configured | Gradle toolchain and compiler release are both set to Java 25; run CI to verify the complete build |
-| **Paper 26.1.2 API + MockBukkit 26.1.2 (4.115.0)** | Configured | Production and test dependencies use the Paper 26.1.2 API line |
+| **JDK 21 Build + `--release 21` Bytecode** | Configured | The plugin class files target Java 21 so 1.21.x servers can load them |
+| **Paper 1.21.1 production API + Paper 1.21.11 / MockBukkit 4.116.3 tests** | Configured | Main compilation checks the minimum API; tests use the matching 1.21.11 MockBukkit baseline |
 | **MockBukkit scheduler isolation** | Configured | Async, entity, and region callbacks run deterministically in tests; repeating tasks are disabled in MockBukkit; the concurrency test uses independent workers; Paper/Folia schedulers remain unchanged |
 | **SQLite (HikariCP + Migrations + CAS)** | Implemented | Automated tests are included; full CI verification is still required |
 | **MySQL / MariaDB** | Compiled / Implemented | JDBC drivers & HikariCP pool implemented; requires live DB server for runtime test |
 | **Redis (Jedis Pub/Sub + Distributed Lock)** | Compiled / Implemented | Jedis 5.2.0 client implemented; requires live Redis server for runtime test |
-| **Paper 26.1.2** | Targeted | The declared API target is 26.1.2; live server behavior still requires validation on that Paper build |
+| **Paper 1.21.1–1.21.11** | Targeted | Main code compiles against the oldest supported API; server runtime is Java 21 |
+| **Paper 26.1.x+** | Compatibility target | `api-version: 1.21` and Java 21 bytecode; the server itself requires Java 25 on 26.x; verify each newer Paper line before production use |
 | **Folia** | Scheduler-ready (`folia-supported` omitted) | Uses Paper's `GlobalRegionScheduler`, `RegionScheduler`, `EntityScheduler`, and `AsyncScheduler`; `folia-supported: true` intentionally omitted from `plugin.yml` until tested on a live Folia server |
 
 ## Vault Economy
