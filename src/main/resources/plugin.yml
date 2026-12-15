@@ -24,7 +24,7 @@ commands:
   auctionhouse:
     description: Main AuctionHouse Optimazed command
     aliases: [ ah, auction ]
-    usage: /ah [help|sell|bulksell|search|listings|history|recover|admin|reload|migrate|testdata]
+    usage: /ah [help|sell|bulksell|search|listings|history|recover|admin|reload|migrate|testdata|update]
     permission: auctionhouse.use
 
 permissions:
@@ -54,6 +54,7 @@ permissions:
       auctionhouse.admin.reload: true
       auctionhouse.admin.logs: true
       auctionhouse.admin.recover: true
+      auctionhouse.admin.update: true
   auctionhouse.admin.remove:
     description: Allows admins to cancel or remove any listing
     default: op
@@ -65,6 +66,9 @@ permissions:
     default: op
   auctionhouse.admin.recover:
     description: Allows managing stuck transaction sagas and item recovery
+    default: op
+  auctionhouse.admin.update:
+    description: Allows checking for and staging AuctionHouse updates
     default: op
   auctionhouse.bypass.limits:
     description: Bypasses listing count, quantity, and value limits

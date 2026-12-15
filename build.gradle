@@ -71,6 +71,7 @@ dependencies {
     implementation 'com.mysql:mysql-connector-j:9.2.0'
     implementation 'org.mariadb.jdbc:mariadb-java-client:3.5.2'
     implementation 'redis.clients:jedis:5.2.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
 
     // Testing dependencies
     testImplementation "io.papermc.paper:paper-api:${paperApiVersion}"
@@ -128,6 +129,7 @@ tasks.shadowJar {
     relocate 'redis.clients.jedis', 'com.sajedmc.auctionhouse.libs.jedis'
     relocate 'org.apache.commons.pool2', 'com.sajedmc.auctionhouse.libs.pool2'
     relocate 'org.json', 'com.sajedmc.auctionhouse.libs.json'
+    relocate 'com.google.gson', 'com.sajedmc.auctionhouse.libs.gson'
 
     // Exclude duplicate signature files & unnecessary metadata
     exclude 'META-INF/*.SF'

@@ -31,6 +31,7 @@ import com.sajedmc.auctionhouse.search.SearchService;
 import com.sajedmc.auctionhouse.security.AntiDupeGuard;
 import com.sajedmc.auctionhouse.security.ItemFilterService;
 import com.sajedmc.auctionhouse.transaction.TransactionManager;
+import com.sajedmc.auctionhouse.update.UpdateService;
 import com.sajedmc.auctionhouse.utils.DebugLogger;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -74,6 +75,7 @@ public class AuctionHouseOptimazed extends JavaPlugin {
     private TestDataGenerator testDataGenerator;
     private GuiManager guiManager;
     private AuctionCommand auctionCommand;
+    private UpdateService updateService;
 
     @Override
     public void onEnable() {
@@ -171,12 +173,36 @@ public class AuctionHouseOptimazed extends JavaPlugin {
         scheduler.runAsync(() -> cache.refreshActiveListings());
         expirationService.start();
 
+        this.updateService = new UpdateService(this, scheduler);
+        this.updateService.checkOnStartup();
+
         getLogger().info("AuctionHouse Optimazed v" + getPluginMeta().getVersion() + " enabled (" + databaseManager.getDatabaseType() + ").");
     }
 
     private void registerBuiltInEconomyProviders() {
-        economyRegistry.registerProvider(new VaultEconomyProvider());
-        VaultEcosystemAdapter.registerKnownVaultBackends(economyRegistry);
+        // Vault is a soft dependency. Do not load its API-linked classes when it is absent.
+        // This allows servers without an economy plugin to use the rest of AuctionHouse safely.
+        if (Bukkit.getPluginManager().isPluginEnabled("Vault")) {
+            try {
+                // Keep the optional Vault API out of this class's linkage path. Some servers
+                // do not install Vault at all, because it is declared as a soft dependency.
+                Class<?> bootstrap = Class.forName(
+                        "com.sajedmc.auctionhouse.economy.providers.VaultBootstrap",
+                        true,
+                        getClass().getClassLoader()
+                );
+                bootstrap.getMethod("register", EconomyRegistry.class).invoke(null, economyRegistry);
+                if (!economyRegistry.getProvider("VAULT").map(provider -> provider.isAvailable()).orElse(false)) {
+                    getLogger().warning("Vault is installed, but no Vault Economy service is registered. The 'money' currency is unavailable until an economy plugin (for example EssentialsX Economy) provides one.");
+                }
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                economyRegistry.registerProvider(new UnavailableEconomyProvider("VAULT", "Vault"));
+                getLogger().warning("Vault is enabled but its Economy API could not be hooked: " + ex.getClass().getSimpleName() + ": " + ex.getMessage());
+            }
+        } else {
+            economyRegistry.registerProvider(new UnavailableEconomyProvider("VAULT", "Vault"));
+            getLogger().info("Vault was not found. The plugin will load normally; the default 'money' currency will become available when Vault and a Vault-compatible economy plugin are installed.");
+        }
         economyRegistry.registerProvider(new PlayerPointsProvider());
         economyRegistry.registerProvider(new CoinsEngineProvider());
         economyRegistry.registerProvider(new TokenManagerProvider());
@@ -257,4 +283,5 @@ public class AuctionHouseOptimazed extends JavaPlugin {
     public MigrationService getMigrationService() { return migrationService; }
     public TestDataGenerator getTestDataGenerator() { return testDataGenerator; }
     public GuiManager getGuiManager() { return guiManager; }
+    public UpdateService getUpdateService() { return updateService; }
 }

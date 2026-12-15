@@ -263,3 +263,38 @@ Place your portable `.json` or `.yml` migration file inside `plugins/AuctionHous
 | **Redis (Jedis Pub/Sub + Distributed Lock)** | Compiled / Implemented | Jedis 5.2.0 client implemented; requires live Redis server for runtime test |
 | **Paper 1.21.11+ / 1.22.x / 26.x** | Targeted (Java 21 bytecode) | Compiled against Paper 1.21.11; live server startup on newer major versions requires testing on the corresponding Paper server |
 | **Folia** | Scheduler-ready (`folia-supported` omitted) | Uses Paper's `GlobalRegionScheduler`, `RegionScheduler`, `EntityScheduler`, and `AsyncScheduler`; `folia-supported: true` intentionally omitted from `plugin.yml` until tested on a live Folia server |
+
+## Vault Economy
+
+The default `money` currency uses the official Vault Economy service (`provider: "VAULT"`). Install Vault plus a Vault-compatible economy plugin (for example EssentialsX Economy, CMI Economy, XConomy, or another provider) on the server. Vault is optional: AuctionHouse still loads if Vault is missing, but the `money` currency is unavailable until a Vault Economy service is registered.
+
+You can change the currency in `plugins/AuctionHouseOptimazed/economy.yml`:
+
+```yaml
+default-currency: "money"
+currencies:
+  money:
+    enabled: true
+    provider: "VAULT"
+```
+
+## Self-updater
+
+The updater uses published GitHub Releases. Configure `updates.github-repository` in `plugins/AuctionHouseOptimazed/config.yml` using `owner/repository` format, then enable it:
+
+```yaml
+updates:
+  enabled: true
+  github-repository: "YOUR_GITHUB_OWNER/AuctionHouse-Optimazed"
+  check-on-startup: true
+  download-automatically: false
+  include-prereleases: false
+  asset-name-pattern: "AuctionHouse-Optimazed-*.jar"
+```
+
+Commands (requires `auctionhouse.admin.update`, granted to operators by default):
+
+- `/ah update check` checks the latest release.
+- `/ah update install` downloads and validates the matching JAR, then stages it in `plugins/update`.
+
+The updater never replaces the currently loaded JAR. Restart the server after a successful download so Paper can apply the staged update. Use a trusted repository and publish the final shaded JAR as a GitHub Release asset. If GitHub supplies a SHA-256 digest for the asset, the updater verifies it before staging.

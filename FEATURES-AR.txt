@@ -1,0 +1,62 @@
+AuctionHouse Optimazed — دعم Vault والمحدّث الذاتي
+===================================================
+
+ملاحظة إصدار Minecraft
+----------------------
+لم أغيّر إعدادات توافق Minecraft/Paper في هذه النسخة؛ أبقيتها كما كانت في المشروع الذي ذكرت أنه يعمل على 26.1.2.
+
+1) اقتصاد Vault
+---------------
+- العملة الافتراضية `money` تستخدم `provider: "VAULT"` في economy.yml.
+- ثبّت Vault مع إضافة اقتصاد متوافقة معه، مثل EssentialsX Economy أو CMI Economy أو XConomy.
+- يجب أن تكون خدمة Vault Economy مسجلة؛ وجود Vault وحده لا ينشئ رصيدًا للاعبين.
+- إذا لم يكن Vault مثبتًا، ستعمل AuctionHouse دون تعطّل، لكن عملة money ستظهر على أنها غير متاحة.
+- تم عزل استدعاءات Vault في VaultBootstrap حتى لا يؤدي غياب Vault API إلى NoClassDefFoundError عند تشغيل الإضافة.
+- يعيد VaultEconomyProvider البحث عن الخدمة إذا لم تكن مسجلة بعد أو أصبحت معطّلة.
+
+تحقق من plugins/AuctionHouseOptimazed/economy.yml:
+
+default-currency: "money"
+currencies:
+  money:
+    enabled: true
+    provider: "VAULT"
+
+2) التحديث الذاتي عبر GitHub Releases
+------------------------------------
+المحدّث معطّل افتراضيًا حتى تضيف مستودع GitHub الصحيح.
+
+افتح plugins/AuctionHouseOptimazed/config.yml وأضف/عدّل:
+
+updates:
+  enabled: true
+  github-repository: "OWNER/REPOSITORY"
+  check-on-startup: true
+  download-automatically: false
+  include-prereleases: false
+  asset-name-pattern: "AuctionHouse-Optimazed-*.jar"
+
+استبدل OWNER/REPOSITORY بعنوان المستودع الحقيقي بصيغة مالك/مستودع.
+يجب نشر ملف الإضافة النهائي (Shadow JAR) داخل GitHub Release، ويجب أن يطابق اسمه asset-name-pattern.
+
+الأوامر (للمديرين فقط):
+- /ah update check  : يفحص أحدث إصدار منشور.
+- /ah update install: ينزّل ملف JAR المطابق ويفحصه ثم يضعه في plugins/update.
+
+بعد تنزيل التحديث، أعد تشغيل السيرفر لتطبيقه. لا تستبدل الإضافة نفسها ملف JAR الجاري تحميله أثناء عمل السيرفر.
+يمكن تفعيل download-automatically: true لتنزيل الإصدار الجديد تلقائيًا عند بدء السيرفر، لكنه سيظل ينتظر إعادة التشغيل للتطبيق.
+
+إجراءات الأمان في المحدّث:
+- يتصل عبر HTTPS مع GitHub Releases فقط.
+- يتحقق من اسم ملف JAR ونطاق رابط التنزيل.
+- يحد حجم الملف إلى 100 MB.
+- يتحقق من SHA-256 عندما تنشر GitHub قيمة digest للأصل.
+- يتأكد أن الأرشيف صالح ويحتوي plugin.yml والصنف الرئيسي للإضافة.
+- يحفظ الملف مؤقتًا ثم ينقله إلى مجلد update؛ ولا يلمس الملف الجاري تشغيله.
+
+3) ما لم يتم تأكيده
+-------------------
+- تم التحقق من صياغة ملفات YAML.
+- تم إجراء فحص ترجمة Java محدود للكود الجديد باستخدام واجهات بديلة للـ Bukkit/Vault.
+- لم يكتمل تشغيل Gradle الفعلي أو اختبارات MockBukkit هنا؛ تعذّر تنزيل Gradle 9.9.4 من services.gradle.org.
+- يجب ضبط github-repository على المستودع الحقيقي قبل استخدام التحديث الذاتي.

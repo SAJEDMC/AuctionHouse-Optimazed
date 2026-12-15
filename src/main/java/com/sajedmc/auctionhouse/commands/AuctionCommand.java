@@ -124,6 +124,9 @@ public final class AuctionCommand implements CommandExecutor, TabCompleter {
             case "testdata" -> {
                 return handleTestData(sender, args);
             }
+            case "update" -> {
+                return handleUpdate(sender, args);
+            }
             default -> {
                 sendHelp(sender);
                 return true;
@@ -308,6 +311,21 @@ public final class AuctionCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private boolean handleUpdate(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("auctionhouse.admin.update")) {
+            MessageUtil.sendPrefixed(sender, plugin.getConfigManager().getPrefix(), plugin.getConfigManager().getMessage("general.no-permission"), Map.of());
+            return true;
+        }
+        String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "check";
+        switch (action) {
+            case "check" -> plugin.getUpdateService().check(sender, false);
+            case "install", "download" -> plugin.getUpdateService().check(sender, true);
+            default -> MessageUtil.sendPrefixed(sender, plugin.getConfigManager().getPrefix(),
+                    "<yellow>Usage: /ah update <check|install></yellow>", Map.of());
+        }
+        return true;
+    }
+
     private Player requirePlayer(CommandSender sender) {
         if (sender instanceof Player player) {
             return player;
@@ -330,11 +348,19 @@ public final class AuctionCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("auctionhouse.admin")) {
                 subs.addAll(List.of("admin", "reload", "migrate", "testdata"));
             }
+            if (sender.hasPermission("auctionhouse.admin.update")) {
+                subs.add("update");
+            }
             if (sender.hasPermission("auctionhouse.debug")) {
                 subs.add("debug");
             }
             String prefix = args[0].toLowerCase(Locale.ROOT);
             return subs.stream().filter(s -> s.startsWith(prefix)).toList();
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("update") && sender.hasPermission("auctionhouse.admin.update")) {
+            return List.of("check", "install").stream()
+                    .filter(option -> option.startsWith(args[1].toLowerCase(Locale.ROOT)))
+                    .toList();
         }
         if (args.length == 4 && args[0].equalsIgnoreCase("sell")) {
             return plugin.getEconomyRegistry().getAvailableCurrencies().stream()

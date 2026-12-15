@@ -80,3 +80,14 @@ integrations:
 test-tools:
   # Must NEVER auto-run on production servers
   allow-test-data-generator: false
+
+
+# Optional self-updater (GitHub Releases). Updates are staged for the next restart;
+# the running plugin jar is never overwritten while the server is online.
+updates:
+  enabled: false
+  github-repository: "" # GitHub owner/repository, e.g. example/AuctionHouse-Optimazed
+  check-on-startup: true
+  download-automatically: false
+  include-prereleases: false
+  asset-name-pattern: "AuctionHouse-Optimazed-*.jar"

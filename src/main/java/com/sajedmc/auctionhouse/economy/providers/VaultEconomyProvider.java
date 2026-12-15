@@ -30,7 +30,7 @@ public class VaultEconomyProvider implements EconomyProvider {
     }
 
     public final void refreshHook() {
-        if (Bukkit.getPluginManager().getPlugin("Vault") == null) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Vault")) {
             this.economy = null;
             return;
         }
@@ -39,7 +39,10 @@ public class VaultEconomyProvider implements EconomyProvider {
     }
 
     protected Economy getEconomy() {
-        if (economy == null) {
+        Economy current = economy;
+        // Refresh a missing or disabled provider so late registration and backend reloads
+        // do not leave the auction house holding a stale Vault service instance.
+        if (!Bukkit.getPluginManager().isPluginEnabled("Vault") || current == null || !current.isEnabled()) {
             refreshHook();
         }
         return economy;
@@ -96,6 +99,7 @@ public class VaultEconomyProvider implements EconomyProvider {
             return TransactionResult.fail("Insufficient funds");
         }
         EconomyResponse response = econ.withdrawPlayer(player, amount);
+        if (response == null) return TransactionResult.fail("Vault economy returned no withdraw response");
         return response.transactionSuccess()
                 ? TransactionResult.ok()
                 : TransactionResult.fail(response.errorMessage);
@@ -112,6 +116,7 @@ public class VaultEconomyProvider implements EconomyProvider {
         }
         OfflinePlayer player = Bukkit.getOfflinePlayer(playerUuid);
         EconomyResponse response = econ.depositPlayer(player, amount);
+        if (response == null) return TransactionResult.fail("Vault economy returned no deposit response");
         return response.transactionSuccess()
                 ? TransactionResult.ok()
                 : TransactionResult.fail(response.errorMessage);

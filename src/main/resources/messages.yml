@@ -26,6 +26,7 @@ commands:
     - "<yellow>/ah reload</yellow> <gray>- Reload configuration files"
     - "<yellow>/ah migrate <source> [--dry-run]</yellow> <gray>- Migrate data from supported plugins"
     - "<yellow>/ah testdata <count></yellow> <gray>- Generate test listings (when enabled)"
+    - "<yellow>/ah update <check|install></yellow> <gray>- Check for or stage a plugin update (admin)"
 
 sell:
   no-item: "<red>You must hold an item in your main hand to sell it.</red>"
