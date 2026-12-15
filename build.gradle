@@ -73,7 +73,7 @@ dependencies {
 
     // Testing dependencies
     testImplementation 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
-    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.0.0'
+    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation('com.github.MilkBowl:VaultAPI:1.7.1') {
@@ -98,9 +98,6 @@ processResources {
 }
 
 tasks.test {
-    // Plugin tests load via MockBukkit.loadJar; the thin jar must exist first.
-    // (MockBukkit.load(Class) leaves jarFile null and NPEs on proxy class creation.)
-    dependsOn tasks.jar
     useJUnitPlatform()
     testLogging {
         events 'passed', 'skipped', 'failed'
