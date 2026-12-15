@@ -1,5 +1,6 @@
 package com.sajedmc.auctionhouse;
 
+import org.bukkit.plugin.InvalidPluginException;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 
@@ -19,7 +20,11 @@ final class TestPluginLoader {
 
     static AuctionHouseOptimazed load(ServerMock server) {
         File jar = findPluginJar();
-        MockBukkit.loadJar(jar);
+        try {
+            MockBukkit.loadJar(jar);
+        } catch (InvalidPluginException e) {
+            throw new IllegalStateException("Failed to load plugin jar: " + jar.getAbsolutePath(), e);
+        }
         var plugin = server.getPluginManager().getPlugin("AuctionHouseOptimazed");
         if (!(plugin instanceof AuctionHouseOptimazed ah)) {
             throw new IllegalStateException(
@@ -44,7 +49,7 @@ final class TestPluginLoader {
                                 && !name.contains("-sources")
                                 && !name.contains("-javadoc");
                     })
-                    // Prefer thin jar (no classifier or "-thin") over a fat/shadow jar if both exist
+                    // Prefer thin jar ("-thin") over a fat/shadow jar if both exist
                     .sorted((a, b) -> {
                         boolean aThin = a.getFileName().toString().contains("-thin");
                         boolean bThin = b.getFileName().toString().contains("-thin");
