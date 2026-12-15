@@ -100,6 +100,9 @@ processResources {
 
 tasks.test {
     useJUnitPlatform()
+    // MockBukkit maintains a process-wide singleton server; keep the suite isolated.
+    maxParallelForks = 1
+    systemProperty 'junit.jupiter.execution.parallel.enabled', 'false'
     testLogging {
         events 'passed', 'skipped', 'failed'
         exceptionFormat = 'full'

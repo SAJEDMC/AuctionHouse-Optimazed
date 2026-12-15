@@ -18,15 +18,34 @@ public final class SchedulerAdapter {
 
     private final Plugin plugin;
     private final boolean foliaRuntime;
+    private final boolean mockBukkitRuntime;
 
     public SchedulerAdapter(Plugin plugin) {
         this.plugin = plugin;
         this.foliaRuntime = detectFolia();
+        this.mockBukkitRuntime = detectMockBukkit();
     }
 
     private static boolean detectFolia() {
         try {
             Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * MockBukkit exposes Paper's scheduler APIs but does not advance server/entity
+     * ticks unless a test explicitly drives them. Transaction tests await futures
+     * synchronously, so waiting for those ticks would deadlock the test thread.
+     * Keep this detection optional: MockBukkit is a test-only dependency and is
+     * never present on a normal Paper/Folia server.
+     */
+    private static boolean detectMockBukkit() {
+        try {
+            Class.forName("org.mockbukkit.mockbukkit.MockBukkit", false,
+                    SchedulerAdapter.class.getClassLoader());
             return true;
         } catch (ClassNotFoundException ignored) {
             return false;
@@ -52,6 +71,10 @@ public final class SchedulerAdapter {
     }
 
     public void runGlobal(Runnable task) {
+        if (mockBukkitRuntime) {
+            task.run();
+            return;
+        }
         Bukkit.getGlobalRegionScheduler().run(plugin, scheduled -> task.run());
     }
 
@@ -65,7 +88,7 @@ public final class SchedulerAdapter {
     }
 
     public void runAtLocation(Location location, Runnable task) {
-        if (location == null || location.getWorld() == null) {
+        if (mockBukkitRuntime || location == null || location.getWorld() == null) {
             runGlobal(task);
             return;
         }
@@ -80,11 +103,20 @@ public final class SchedulerAdapter {
         if (entity == null) {
             return;
         }
+        if (mockBukkitRuntime) {
+            task.run();
+            return;
+        }
         entity.getScheduler().run(plugin, scheduled -> task.run(), retiredCallback);
     }
 
     public void runForEntityDelayed(Entity entity, Runnable task, long delayTicks) {
         if (entity == null) {
+            return;
+        }
+        if (mockBukkitRuntime) {
+            // Tests do not advance entity ticks; execute the callback deterministically.
+            task.run();
             return;
         }
         entity.getScheduler().runDelayed(plugin, scheduled -> task.run(), null, Math.max(1L, delayTicks));

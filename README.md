@@ -257,6 +257,7 @@ Place your portable `.json` or `.yml` migration file inside `plugins/AuctionHous
 | :--- | :--- | :--- |
 | **JDK 25 Build + `--release 21` Bytecode** | Verified | Built & compiled cleanly with Temurin JDK 25 producing Java 21 class files |
 | **Paper 1.21.11 API + MockBukkit 4.116.3** | Configured | Paper API compile and test dependencies use the same version to avoid MockBukkit registry/material mismatches |
+| **MockBukkit scheduler isolation** | Configured | Entity/global callbacks execute deterministically only in MockBukkit tests; real Paper/Folia schedulers remain unchanged |
 | **SQLite (HikariCP + Migrations + CAS)** | Tested | Verified in automated unit & integration tests |
 | **MySQL / MariaDB** | Compiled / Implemented | JDBC drivers & HikariCP pool implemented; requires live DB server for runtime test |
 | **Redis (Jedis Pub/Sub + Distributed Lock)** | Compiled / Implemented | Jedis 5.2.0 client implemented; requires live Redis server for runtime test |
