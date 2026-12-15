@@ -1,7 +1,7 @@
 name: AuctionHouseOptimazed
 version: '${version}'
 main: com.sajedmc.auctionhouse.AuctionHouseOptimazed
-api-version: '1.21'
+api-version: '26.1.2'
 authors: [ sajedmc ]
 description: Professional, high-performance, anti-dupe AuctionHouse plugin for Paper servers.
 softdepend:

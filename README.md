@@ -1,6 +1,6 @@
 # AuctionHouse Optimazed `1.0.0`
 
-A professional, modular, anti-dupe **AuctionHouse** plugin for **Paper** servers built with **Java 25** targeting **Java 21 bytecode** (`--release 21`) against **Paper API 1.21.11** (matching MockBukkit 4.116.3).
+A professional, modular, anti-dupe **AuctionHouse** plugin for **Paper 26.1.2** servers, built with **Java 25** (`--release 25`) against **Paper API 26.1.2** and the matching MockBukkit 26.1.2 test API.
 
 Designed from the ground up with database transactions, optimistic locking (`CAS`), Redis distributed locks, a crash-safe Transaction Saga recovery journal, multi-currency economy support, modular YAML customization, and Folia-aware Paper schedulers.
 
@@ -35,8 +35,9 @@ Designed from the ground up with database transactions, optimistic locking (`CAS
 
 ## Requirements
 
-- **Minecraft Server**: Paper `1.21.11+` recommended (built against `io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT` with `--release 21`).
-  - *Note*: Paper `26.x` servers require **Java 25** at runtime; Paper `1.21.x` servers run on **Java 21+**.
+- **Minecraft Server**: Paper `26.1.2` (built against `io.papermc.paper:paper-api:26.1.2.build.74-stable`).
+- **Java Runtime**: Java `25` or newer, matching the Paper 26.1.2 server requirement.
+- **Compatibility note**: This build targets Paper `26.1.2`; compatibility with older Minecraft/Paper versions is not guaranteed.
 - **Optional Plugins**: Vault (+ any Vault economy plugin), PlayerPoints, CoinsEngine, TokenManager, GemsEconomy, PlaceholderAPI, zMenu.
 
 ---
@@ -53,7 +54,7 @@ Designed from the ground up with database transactions, optimistic locking (`CAS
 
 ## Building From Source
 
-The build uses **JDK 25** to run **Gradle 9.9.4** and compiles Java sources with `--release 21` for universal Java 21+ bytecode compatibility.
+The build uses **JDK 25** to run **Gradle 9.9.4** and compiles Java sources with `--release 25` for Paper 26.1.2.
 
 ```bash
 ./gradlew clean test shadowJar
@@ -255,13 +256,13 @@ Place your portable `.json` or `.yml` migration file inside `plugins/AuctionHous
 
 | Target / Subsystem | Status | Verification Scope |
 | :--- | :--- | :--- |
-| **JDK 25 Build + `--release 21` Bytecode** | Verified | Built & compiled cleanly with Temurin JDK 25 producing Java 21 class files |
-| **Paper 1.21.11 API + MockBukkit 4.116.3** | Configured | Paper API compile and test dependencies use the same version to avoid MockBukkit registry/material mismatches |
+| **JDK 25 Build + `--release 25` Bytecode** | Configured | Gradle toolchain and compiler release are both set to Java 25; run CI to verify the complete build |
+| **Paper 26.1.2 API + MockBukkit 26.1.2 (4.115.0)** | Configured | Production and test dependencies use the Paper 26.1.2 API line |
 | **MockBukkit scheduler isolation** | Configured | Async, entity, and region callbacks run deterministically in tests; repeating tasks are disabled in MockBukkit; the concurrency test uses independent workers; Paper/Folia schedulers remain unchanged |
 | **SQLite (HikariCP + Migrations + CAS)** | Implemented | Automated tests are included; full CI verification is still required |
 | **MySQL / MariaDB** | Compiled / Implemented | JDBC drivers & HikariCP pool implemented; requires live DB server for runtime test |
 | **Redis (Jedis Pub/Sub + Distributed Lock)** | Compiled / Implemented | Jedis 5.2.0 client implemented; requires live Redis server for runtime test |
-| **Paper 1.21.11+ / 1.22.x / 26.x** | Targeted (Java 21 bytecode) | Compiled against Paper 1.21.11; live server startup on newer major versions requires testing on the corresponding Paper server |
+| **Paper 26.1.2** | Targeted | The declared API target is 26.1.2; live server behavior still requires validation on that Paper build |
 | **Folia** | Scheduler-ready (`folia-supported` omitted) | Uses Paper's `GlobalRegionScheduler`, `RegionScheduler`, `EntityScheduler`, and `AsyncScheduler`; `folia-supported: true` intentionally omitted from `plugin.yml` until tested on a live Folia server |
 
 ## Vault Economy

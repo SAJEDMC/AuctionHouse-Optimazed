@@ -210,8 +210,15 @@ public final class UpdateService {
                 throw new IOException("The release asset exceeds the 100 MB safety limit");
             }
 
-            Path pluginDirectory = plugin.getFile().getAbsoluteFile().getParentFile().toPath();
-            Path updateDirectory = pluginDirectory.resolve("update");
+            // JavaPlugin#getFile() is protected on modern Paper APIs. The plugin data
+            // folder lives directly under the server's plugins directory, so use its
+            // parent for Paper's standard plugins/update staging directory.
+            Path dataDirectory = plugin.getDataFolder().toPath().toAbsolutePath().normalize();
+            Path pluginsDirectory = dataDirectory.getParent();
+            if (pluginsDirectory == null) {
+                throw new IOException("Could not resolve the server plugins directory from the plugin data folder");
+            }
+            Path updateDirectory = pluginsDirectory.resolve("update");
             Files.createDirectories(updateDirectory);
             Path temporary = Files.createTempFile(updateDirectory, "auctionhouse-update-", ".part");
             boolean moved = false;
@@ -243,7 +250,7 @@ public final class UpdateService {
                 }
                 verifyPluginJar(temporary);
 
-                String loadedJarName = plugin.getFile().getName();
+                String loadedJarName = getLoadedPluginJarPath().getFileName().toString();
                 Path destination = updateDirectory.resolve(loadedJarName);
                 try {
                     Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -255,6 +262,30 @@ public final class UpdateService {
             } finally {
                 if (!moved) Files.deleteIfExists(temporary);
             }
+        }
+    }
+
+
+    /**
+     * Resolves the jar from which this plugin class was loaded without calling
+     * JavaPlugin#getFile(), which is protected in modern Paper API versions.
+     */
+    private Path getLoadedPluginJarPath() throws IOException {
+        try {
+            var codeSource = plugin.getClass().getProtectionDomain().getCodeSource();
+            if (codeSource == null || codeSource.getLocation() == null) {
+                throw new IOException("The loaded plugin jar location is unavailable");
+            }
+
+            Path jarPath = Path.of(codeSource.getLocation().toURI()).toAbsolutePath().normalize();
+            Path fileName = jarPath.getFileName();
+            if (!Files.isRegularFile(jarPath) || fileName == null
+                    || !fileName.toString().toLowerCase(Locale.ROOT).endsWith(".jar")) {
+                throw new IOException("The plugin code source is not a plugin jar: " + jarPath);
+            }
+            return jarPath;
+        } catch (java.net.URISyntaxException | SecurityException | IllegalArgumentException ex) {
+            throw new IOException("Could not resolve the loaded plugin jar path", ex);
         }
     }
 

@@ -2,6 +2,8 @@ package com.sajedmc.auctionhouse.gui;
 
 import com.sajedmc.auctionhouse.utils.MessageUtil;
 import net.kyori.adventure.text.Component;
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -9,10 +11,13 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 /**
  * Shared GUI construction helpers for YAML-backed inventories, buttons, fillers, and MiniMessage lore.
@@ -85,10 +90,27 @@ public final class GuiHelper {
                 }
                 meta.lore(lore);
             }
+            applyConfiguredHeadTexture(meta, sec.getString("texture"));
             icon.setItemMeta(meta);
         }
         inv.setItem(slot, icon);
         return slot;
+    }
+
+    /**
+     * Applies a Base64-encoded Mojang textures property to a configured PLAYER_HEAD.
+     * The texture value is taken directly from the corresponding inventory YAML file.
+     */
+    private static void applyConfiguredHeadTexture(ItemMeta meta, String textureValue) {
+        if (!(meta instanceof SkullMeta skullMeta) || textureValue == null || textureValue.isBlank()) {
+            return;
+        }
+
+        String texture = textureValue.trim();
+        UUID profileId = UUID.nameUUIDFromBytes(texture.getBytes(StandardCharsets.UTF_8));
+        PlayerProfile profile = Bukkit.createProfile(profileId, "AuctionHouse");
+        profile.setProperty(new ProfileProperty("textures", texture));
+        skullMeta.setPlayerProfile(profile);
     }
 
     public static ItemStack createButton(Material material, String name, List<String> loreLines, Map<String, String> placeholders) {

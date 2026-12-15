@@ -46,7 +46,7 @@ repositories {
 }
 
 dependencies {
-    // Keep compile and test APIs aligned with MockBukkit 4.116.3 (Paper API 1.21.11).
+    // Keep production and test APIs aligned with Paper 26.1.2 / MockBukkit v26.1.2.
     compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
 
     // Economy & Plugin Integrations (compileOnly - never shaded)
@@ -75,8 +75,8 @@ dependencies {
 
     // Testing dependencies
     testImplementation "io.papermc.paper:paper-api:${paperApiVersion}"
-    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3'
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v26.1.2:4.115.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.1.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation('com.github.MilkBowl:VaultAPI:1.7.1') {
         exclude group: 'org.bukkit', module: 'bukkit'
@@ -86,7 +86,7 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release.set(21)
+    options.release.set(25)
     options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:unchecked'])
 }
 

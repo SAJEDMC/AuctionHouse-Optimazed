@@ -12,7 +12,8 @@ buttons:
     name: "<green><bold>Claim All Available</bold></green>"
   previous-page:
     slot: 45
-    material: "ARROW"
+    material: "PLAYER_HEAD"
+    texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWFiOTVhODc1MWFlYWEzYzY3MWE4ZTkwYjgzZGU3NmEwMjA0ZjFiZTY1NzUyYWMzMWJlMmY5OGZlYjY0YmY3ZiJ9fX0="
     name: "<yellow>« Previous Page</yellow>"
   back:
     slot: 49
@@ -20,5 +21,6 @@ buttons:
     name: "<yellow>Back</yellow>"
   next-page:
     slot: 53
-    material: "ARROW"
+    material: "PLAYER_HEAD"
+    texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWFiOTVhODc1MWFlYWEzYzY3MWE4ZTkwYjgzZGU3NmEwMjA0ZjFiZTY1NzUyYWMzMWJlMmY5OGZlYjY0YmY3ZiJ9fX0="
     name: "<yellow>Next Page »</yellow>"
