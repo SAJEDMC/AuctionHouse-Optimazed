@@ -30,7 +30,7 @@ class ListingLifecycleAndPriceLimitTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        plugin = TestPluginLoader.load(server);
+        plugin = MockBukkit.load(AuctionHouseOptimazed.class);
     }
 
     @AfterEach

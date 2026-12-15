@@ -1,15 +1,13 @@
-Fix for MockBukkit "No jar file selected" / plugin load failures
+COMPLETE FIX — apply all files under modified/ on top of the project root.
 
-Change:
-  build.gradle — upgrade test dependency:
-    org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.0.0
-  → org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3
+1) build.gradle
+   - MockBukkit upgraded: 4.0.0 → 4.116.3
 
-Keep tests as:
-  plugin = MockBukkit.load(AuctionHouseOptimazed.class);
+2) Test classes restored to:
+   plugin = MockBukkit.load(AuctionHouseOptimazed.class);
 
-4.0.0 has broken plugin classloader setup on both load(Class) and loadJar paths.
-4.116.3 is the current release line for mockbukkit-v1.21.
+3) DELETE this file if it still exists in your repo:
+   src/test/java/com/sajedmc/auctionhouse/TestPluginLoader.java
 
-Copy build.gradle into the project root (or only change the mockbukkit version line), then:
+Then run:
   ./gradlew clean test shadowJar --no-daemon --stacktrace

@@ -38,7 +38,7 @@ class AntiDupeAndTransactionSagaTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        plugin = TestPluginLoader.load(server);
+        plugin = MockBukkit.load(AuctionHouseOptimazed.class);
         stubEconomy = new InMemoryVaultStubEconomy();
         // Register our test provider for "VAULT" so money currency works deterministically in unit tests
         plugin.getEconomyRegistry().registerProvider(stubEconomy);
