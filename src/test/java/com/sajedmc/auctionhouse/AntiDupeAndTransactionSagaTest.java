@@ -37,6 +37,11 @@ class AntiDupeAndTransactionSagaTest {
 
     @BeforeEach
     void setUp() {
+        // Defensive cleanup: a MockBukkit API assumption can abort plugin loading;
+        // never let a stale singleton poison the following test.
+        if (MockBukkit.isMocked()) {
+            MockBukkit.unmock();
+        }
         server = MockBukkit.mock();
         plugin = MockBukkit.load(AuctionHouseOptimazed.class);
         stubEconomy = new InMemoryVaultStubEconomy();
@@ -46,7 +51,14 @@ class AntiDupeAndTransactionSagaTest {
 
     @AfterEach
     void tearDown() {
-        MockBukkit.unmock();
+        try {
+            if (MockBukkit.isMocked()) {
+                MockBukkit.unmock();
+            }
+        } finally {
+            server = null;
+            plugin = null;
+        }
     }
 
     @Test
@@ -100,8 +112,13 @@ class AntiDupeAndTransactionSagaTest {
         assertTrue(createRes.success());
 
         UUID listingId = createRes.listing().getListingId();
-        CompletableFuture<TransactionManager.PurchaseResult> f1 = plugin.getTransactionManager().purchaseListing(buyerA, listingId, "money", null);
-        CompletableFuture<TransactionManager.PurchaseResult> f2 = plugin.getTransactionManager().purchaseListing(buyerB, listingId, "money", null);
+        // Invoke from independent workers so the compare-and-set/lock path is
+        // exercised under a real race even though MockBukkit scheduler callbacks
+        // are deterministic and inline.
+        CompletableFuture<TransactionManager.PurchaseResult> f1 = CompletableFuture.supplyAsync(
+                () -> plugin.getTransactionManager().purchaseListing(buyerA, listingId, "money", null).join());
+        CompletableFuture<TransactionManager.PurchaseResult> f2 = CompletableFuture.supplyAsync(
+                () -> plugin.getTransactionManager().purchaseListing(buyerB, listingId, "money", null).join());
 
         TransactionManager.PurchaseResult r1 = f1.get(5, TimeUnit.SECONDS);
         TransactionManager.PurchaseResult r2 = f2.get(5, TimeUnit.SECONDS);

@@ -21,13 +21,25 @@ class MigrationAndTestDataTest {
 
     @BeforeEach
     void setUp() {
+        // Defensive cleanup: a MockBukkit API assumption can abort plugin loading;
+        // never let a stale singleton poison the following test.
+        if (MockBukkit.isMocked()) {
+            MockBukkit.unmock();
+        }
         server = MockBukkit.mock();
         plugin = MockBukkit.load(AuctionHouseOptimazed.class);
     }
 
     @AfterEach
     void tearDown() {
-        MockBukkit.unmock();
+        try {
+            if (MockBukkit.isMocked()) {
+                MockBukkit.unmock();
+            }
+        } finally {
+            server = null;
+            plugin = null;
+        }
     }
 
     @Test

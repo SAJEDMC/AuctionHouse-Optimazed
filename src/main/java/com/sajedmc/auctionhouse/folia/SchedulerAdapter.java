@@ -57,10 +57,22 @@ public final class SchedulerAdapter {
     }
 
     public void runAsync(Runnable task) {
+        if (mockBukkitRuntime) {
+            // MockBukkit's async scheduler uses real worker threads. Running the
+            // callback on the calling test thread makes ordinary tests deterministic;
+            // concurrency tests can still invoke the operation from their own workers.
+            task.run();
+            return;
+        }
         Bukkit.getAsyncScheduler().runNow(plugin, scheduled -> task.run());
     }
 
     public ScheduledTask runAsyncAtFixedRate(Runnable task, long initialDelayMs, long periodMs) {
+        if (mockBukkitRuntime) {
+            // Do not start background loops in unit tests. ExpirationService.stop()
+            // already treats a null ScheduledTask as "nothing scheduled".
+            return null;
+        }
         return Bukkit.getAsyncScheduler().runAtFixedRate(
                 plugin,
                 scheduled -> task.run(),
@@ -79,6 +91,9 @@ public final class SchedulerAdapter {
     }
 
     public ScheduledTask runGlobalAtFixedRate(Runnable task, long initialDelayTicks, long periodTicks) {
+        if (mockBukkitRuntime) {
+            return null;
+        }
         return Bukkit.getGlobalRegionScheduler().runAtFixedRate(
                 plugin,
                 scheduled -> task.run(),
@@ -123,6 +138,12 @@ public final class SchedulerAdapter {
     }
 
     public void cancelAllTasks() {
+        // No tasks are created by this adapter in MockBukkit mode.
+        // Calling its Paper scheduler implementations during plugin teardown can
+        // throw UnimplementedOperationException and leave the global mock server set.
+        if (mockBukkitRuntime) {
+            return;
+        }
         Bukkit.getAsyncScheduler().cancelTasks(plugin);
         Bukkit.getGlobalRegionScheduler().cancelTasks(plugin);
     }

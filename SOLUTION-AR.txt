@@ -1,28 +1,30 @@
-الحل والإصلاحات المطبقة
+الإصلاحات في هذه النسخة
 ======================
 
 1) توحيد Paper API وMockBukkit
-- MockBukkit 4.116.3 مبني على Paper API 1.21.11.
-- تمت إضافة paperApiVersion=1.21.11-R0.1-SNAPSHOT في gradle.properties.
-- يستخدم build.gradle المتغير نفسه في compileOnly وtestImplementation.
+- MockBukkit 4.116.3 في المشروع مبني على Paper API 1.21.11.
+- تمت مزامنة paperApiVersion في gradle.properties مع اعتمادَي compileOnly وtestImplementation.
 
-2) إصلاح تعليق الاختبارات في MockBukkit
-- كانت عمليات createListing وpurchaseListing تنتظر مهام EntityScheduler وGlobalRegionScheduler.
-- اختبارات MockBukkit لا تقدّم نبضات الخادم تلقائياً أثناء انتظار CompletableFuture.get؛ لذلك كانت بعض المهام تبقى معلّقة حتى TimeoutException.
-- أضيف كشف اختياري لوجود MockBukkit في classpath.
-- عند تشغيل الاختبارات فقط، تنفذ SchedulerAdapter callbacks الخاصة بالكيانات والمنطقة مباشرة، حتى لا تحتاج الاختبارات إلى تشغيل ticks يدوياً.
-- عند التشغيل على Paper/Folia الحقيقيين، تستمر EntityScheduler وGlobalRegionScheduler وRegionScheduler الأصلية دون تغيير.
+2) جعل الجدولة قابلة للاختبار
+- في بيئة MockBukkit فقط، ينفّذ runAsync المهمة على خيط الاستدعاء بدل الاعتماد على thread pool حقيقي، لتكون نتائج الاختبارات متوقعة.
+- تم إيقاف المهام الدورية داخل MockBukkit؛ لا يبدأ اختبار الوحدة حلقة انتهاء مزادات تعمل في الخلفية، وExpirationService.stop يتعامل مع عدم وجود مهمة.
+- callbacks الخاصة بالمنطقة والكيان تستمر مباشرة في MockBukkit.
+- على Paper/Folia الفعليين تبقى AsyncScheduler وGlobalRegionScheduler وRegionScheduler وEntityScheduler الأصلية دون تغيير.
+- اختبار الشراء المتزامن يشغّل مشترِيَيْن على عاملين منفصلين حتى يختبر سباقًا فعليًا وCAS في قاعدة البيانات.
 
-3) عزل الاختبارات
-- تم ضبط Gradle Test على process واحد، وتعطيل JUnit parallel execution صراحةً؛ لأن MockBukkit يستخدم خادماً عاماً singleton ويجب ألا تتداخل جلسات الاختبار.
+3) تنظيف MockBukkit بين الاختبارات
+- قبل كل اختبار، يُزال أي MockBukkit server متبقٍ.
+- بعد كل اختبار، يُزال الخادم إذا كان ما زال نشطًا، وتُصفّر مراجع الاختبار.
+- Gradle مضبوط على worker واحد وتعطيل JUnit parallel execution لأن MockBukkit يحتفظ بخادم عام singleton.
 
-التحقق
-======
-تم فحص سجل CI الجديد: ترجمة Java نجحت، لكن الاختبارات فشلت بسبب TimeoutException وAlready mocking.
-طبّقت التعديلات أعلاه لمعالجة مسار الجدولة وسبب تداخل جلسات MockBukkit.
-لم أتمكن من إعادة تشغيل Gradle في بيئة إعداد الملف الحالية: يتوفر JDK 21 فقط، بينما المشروع مضبوط على Java toolchain 25، كما أن Gradle 9.9.4 غير مثبت محلياً ولا يمكن تنزيله من هنا.
+التحقق والقيود
+==============
+- آخر سجل CI أظهر نجاح compileJava وshadowJar، لكنه أظهر أيضًا 6 اختبارات فاشلة و6 متخطاة، منها Already mocking.
+- MockBukkit يوثّق أن بعض عملياته غير المنفّذة ترمي UnimplementedOperationException فتظهر الاختبارات كـ SKIPPED؛ السجل المختصر لا يحدد اسم العملية التي سببت ذلك. (راجع https://github.com/MockBukkit/MockBukkit)
+- التغييرات الحالية تمنع تسرب المهام الدورية، تجعل callbacks حتمية، وتنظف الخادم الوهمي بين الاختبارات. لكنها لم تُتحقق بعد عبر تشغيل كامل لـ Gradle.
+- لم أتمكن من تشغيل Gradle محليًا في بيئة إعداد الملف: المتوفر JDK 21 فقط، بينما المشروع مضبوط على toolchain Java 25، وGradle 9.9.4 غير متاح محليًا.
 
-شغّل على جهاز/CI يحتوي JDK 25 واتصالاً بمستودعات Gradle:
+شغّل في CI باستخدام JDK 25:
   ./gradlew clean test shadowJar --no-daemon --stacktrace
 
-لا تعتبر الاختبارات ناجحة إلا إذا انتهى الأمر برسالة BUILD SUCCESSFUL.
+لا تُعتبر الاختبارات ناجحة إلا عند ظهور BUILD SUCCESSFUL. إذا بقيت SKIPPED، أرفق تقرير build/reports/tests/test/index.html أو سجل الاختبارات مع stack trace؛ فالسجل الحالي لا يكشف العملية غير المدعومة تحديدًا.
