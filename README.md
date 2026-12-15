@@ -1,0 +1,264 @@
+# AuctionHouse Optimazed `1.0.0`
+
+A professional, modular, anti-dupe **AuctionHouse** plugin for **Paper** servers built with **Java 25** targeting **Java 21 bytecode** (`--release 21`) against **Paper API 1.21.4**.
+
+Designed from the ground up with database transactions, optimistic locking (`CAS`), Redis distributed locks, a crash-safe Transaction Saga recovery journal, multi-currency economy support, modular YAML customization, and Folia-aware Paper schedulers.
+
+---
+
+## Key Features
+
+- **Instant Buy & Quantity Selection**: Sell single items, partial stacks, full stacks, or multi-stack quantities with interactive GUI controls (`-16`, `-1`, `+1`, `+16`, currency switcher).
+- **Bulk Selling**: List all matching stacks in your inventory at a unit price with click-to-exclude previews before publishing.
+- **Purchase & Sell Confirmation GUIs**: Transparent item preview, seller/buyer taxes, duration, and expected net payout / total cost prior to commitment.
+- **Read-Only Shulker Box Preview**: Inspect Shulker Box contents (preserving custom names, enchantments, lore, and nested metadata) with click & drag exploit protection.
+- **Anti-Dupe & Transaction Saga System**:
+  - Strict finite state machine (`PREPARING` → `ACTIVE` → `RESERVED` → `SOLD` / `CANCELLED` / `EXPIRED` → `RETURN_PENDING` → `RETURNED` / `FAILED`).
+  - Optimistic versioned CAS transitions (`WHERE listing_id = ? AND status = ? AND version = ?`).
+  - Idempotency keys and Redis distributed locks (`SET NX PX` + Lua atomic unlock).
+  - Persistent Transaction Saga journal (`PAYMENT_PENDING`, `PAYMENT_COMPLETED`, `SALE_COMMITTED`, `SELLER_PAYOUT_PENDING`, `SELLER_PAID`, `REFUNDED`, `RECOVERY_REQUIRED`) so crashes or economy outages never duplicate items or silently lose funds.
+- **Persistent Recovery Mailbox**: Expired, cancelled, and inventory-full items are safely stored in `ah_recovery_items` with atomic single-claim protection and join reminders.
+- **Multi-Currency & Dynamic Taxes**:
+  - Pluggable `EconomyProvider` architecture + `EconomyRegistry.registerProvider(...)` developer API.
+  - Per-currency min/max prices, formats, and tax overrides.
+  - Seller, buyer, global, category-exempt, currency-exempt, and permission-tier taxes.
+- **Modular Storage & Caching**:
+  - Zero-config **SQLite** (WAL mode + automatic migrations + indexes), **MySQL**, and **MariaDB** via HikariCP.
+  - Optional **Redis** multi-server Pub/Sub sync with versioned JSON events (`schemaVersion: 1`).
+  - TTL cache for listings, categories, and player stats; heavy queries and searches run asynchronously.
+- **Customization & Integrations**:
+  - 14 dedicated YAML config files + 12 customizable `inventories/*.yml` layouts with slot-conflict validation.
+  - MiniMessage, Hex colors, and Gradients.
+  - Optional **PlaceholderAPI** (`%ah_*%`), optional **zMenu** hook, reflection-free official Paper Brigadier command aliases (`aliases.yml`), **Discord Webhooks** (non-blocking), and **Offline Notifications**.
+
+---
+
+## Requirements
+
+- **Minecraft Server**: Paper `1.21.4+` (built against `io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT` with `--release 21`).
+  - *Note*: Paper `26.x` servers require **Java 25** at runtime; Paper `1.21.x` servers run on **Java 21+**.
+- **Optional Plugins**: Vault (+ any Vault economy plugin), PlayerPoints, CoinsEngine, TokenManager, GemsEconomy, PlaceholderAPI, zMenu.
+
+---
+
+## Installation
+
+1. Download or build `AuctionHouse-Optimazed-1.0.0.jar`.
+2. Place the JAR into your server's `plugins/` folder.
+3. (Optional) Install `Vault` and an economy plugin (or `PlayerPoints`, `CoinsEngine`, `PlaceholderAPI`, `zMenu`).
+4. Start the server once to generate all default YAML files in `plugins/AuctionHouseOptimazed/`.
+5. Configure `database.yml`, `economy.yml`, `taxes.yml`, and `messages.yml` to your liking, then run `/ah reload`.
+
+---
+
+## Building From Source
+
+The build uses **JDK 25** to run **Gradle 9.9.4** and compiles Java sources with `--release 21` for universal Java 21+ bytecode compatibility.
+
+```bash
+./gradlew clean test shadowJar
+```
+
+Output universal shaded JAR:
+`build/libs/AuctionHouse-Optimazed-1.0.0.jar`
+
+---
+
+## Commands
+
+Primary command: `/auctionhouse` (default aliases: `/ah`, `/auction`; additional aliases configurable in `aliases.yml` via Paper `LifecycleEvents.COMMANDS`).
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ah` | Open the main AuctionHouse GUI | `auctionhouse.use` |
+| `/ah help` | Display command usage help | `auctionhouse.use` |
+| `/ah sell <price> [amount] [currency]` | Sell held item (or open quantity/currency selector if price omitted) | `auctionhouse.sell` |
+| `/ah bulksell <unitPrice> [currency]` | Open bulk sell GUI for matching inventory stacks | `auctionhouse.sell` |
+| `/ah search [query]` | Search active listings or open Search GUI | `auctionhouse.search` |
+| `/ah listings` | Manage your Active, Sold, Expired, and Cancelled listings | `auctionhouse.use` |
+| `/ah history` | View Purchase and Sales history | `auctionhouse.history` |
+| `/ah recover` | Claim expired or returned items from recovery storage | `auctionhouse.use` |
+| `/ah zmenu [menuName]` | Open configured zMenu inventory (if zMenu installed) | `auctionhouse.use` |
+| `/ah admin` | Open Admin moderation, audit logs, and Saga recovery GUI | `auctionhouse.admin` |
+| `/ah reload` | Reload all YAML configs, categories, and currencies | `auctionhouse.admin.reload` |
+| `/ah debug` | Toggle debug logging | `auctionhouse.debug` |
+| `/ah migrate <file> [--dry-run]` | Migrate portable JSON/YAML data with backup & Dry Run | `auctionhouse.admin` |
+| `/ah testdata <count>` | Generate synthetic test listings (requires config opt-in) | `auctionhouse.admin` |
+
+---
+
+## Permissions
+
+| Permission | Default | Description |
+| :--- | :--- | :--- |
+| `auctionhouse.use` | `true` | Open and browse AuctionHouse menus |
+| `auctionhouse.sell` | `true` | Create single and bulk listings |
+| `auctionhouse.buy` | `true` | Purchase listings |
+| `auctionhouse.cancel` | `true` | Cancel own active listings |
+| `auctionhouse.search` | `true` | Search listings |
+| `auctionhouse.history` | `true` | View personal purchase and sales history |
+| `auctionhouse.admin` | `op` | Access Admin GUI & moderation commands |
+| `auctionhouse.admin.remove` | `op` | Cancel/remove any player's listing |
+| `auctionhouse.admin.reload` | `op` | Reload plugin configurations |
+| `auctionhouse.admin.logs` | `op` | View audit transaction logs |
+| `auctionhouse.admin.recover` | `op` | Resolve `RECOVERY_REQUIRED` transaction sagas |
+| `auctionhouse.bypass.limits` | `op` | Bypass max listings, quantity, and value limits |
+| `auctionhouse.bypass.taxes` | `op` | Bypass seller and buyer taxes |
+| `auctionhouse.debug` | `op` | Toggle debug mode |
+| `auctionhouse.tier.vip` / `.mvp` | `false` | Configurable listing/quantity/duration tiers (`permissions.yml`) |
+| `auctionhouse.tax.vip` / `.mvp` | `false` | Configurable lower tax rates (`taxes.yml`) |
+| `auctionhouse.duration.vip` / `.mvp` | `false` | Configurable listing expiration extensions (`config.yml`) |
+
+---
+
+## Configuration Files Overview
+
+- `config.yml`: Core listing limits, global/per-material price limits, expiration intervals, cache TTLs, security settings, and `filter-mode` (`BLACKLIST` / `WHITELIST`).
+- `messages.yml`: MiniMessage-formatted messages, prefix, and placeholders.
+- `categories.yml`: Customizable category icons, slots, materials, suffixes, and match rules.
+- `database.yml`: SQLite / MySQL / MariaDB pool settings and Redis synchronization config.
+- `economy.yml`: Currency definitions bound to economy providers.
+- `taxes.yml`: Global, seller, buyer, min/max, exempt categories/currencies, and permission tier rates.
+- `blacklist.yml` / `whitelist.yml`: Rules by Material, display name, lore, enchantments, CustomModelData, ItemFlags, and PersistentDataContainer keys.
+- `permissions.yml`: Permission-based player listing/quantity/value limits.
+- `sounds.yml`: Sound effects per auction action.
+- `notifications.yml`: Chat/Title/ActionBar/Sound channel toggles, offline notification settings, and Discord Webhook embed config.
+- `aliases.yml`: Custom command aliases registered via Paper Brigadier lifecycle events.
+- `storage.yml`: Lossless Paper ItemStack byte serialization, compression, backup directory, and retention settings.
+- `logging.yml`: File & DB audit log toggles, sensitive field redaction, and scoped debug flags (`database`, `economy`, `lifecycle`, `gui`, `redis`).
+- `inventories/*.yml`: Customizable titles, sizes, fillers, item slots, and button placements for all 12 menus.
+
+---
+
+## Economy Integrations & Compatibility Table
+
+AuctionHouse Optimazed supports **17 economy backends** out of the box plus a custom developer API (`EconomyRegistry.registerProvider(EconomyProvider)`).
+
+| Economy System | Integration Method | Status / Verification |
+| :--- | :--- | :--- |
+| **Vault** | Direct `net.milkbowl.vault.economy.Economy` | Compiled against VaultAPI `1.7.1`; requires live Vault + economy provider on server |
+| **EssentialsX Economy** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **CMI Economy** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **XConomy** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **LiteEco** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **UltraEconomy** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **TheNewEconomy (TNE)** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **CraftConomy3** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **Gringotts** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **RoyaleEconomy** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **EcoBits** | Via **Vault** | Supported via `VaultEconomyProvider` & `VaultEcosystemAdapter` |
+| **PlayerPoints** | Direct `org.black_ixx.playerpoints.PlayerPointsAPI` | Compiled against PlayerPoints `3.3.2` API |
+| **CoinsEngine** | Direct `su.nightexpress.coinsengine.api.CoinsEngineAPI` | Compiled against CoinsEngine `2.4.1` API |
+| **TokenManager** | Documented API Reflection (`me.realized.tokenmanager.api.TokenManager`) | Uses documented `getTokens` / `addTokens` / `removeTokens` signatures |
+| **GemsEconomy** | Documented API Reflection (`me.xanium.gemseconomy.api.GemsEconomyAPI`) | Uses documented `getBalance` / `deposit` / `withdraw` / `getCurrency` signatures |
+| **Vanilla XP Levels** | Built-in (`EXPERIENCE_LEVELS`) | Native Paper Player API |
+| **Physical Item Currency** | Built-in (`ITEM_CURRENCY`) | Native Paper Inventory API (e.g., Emeralds/Diamonds) |
+
+### Connecting Vault & PlayerPoints
+
+1. Ensure `Vault` (plus an economy plugin like EssentialsX) and/or `PlayerPoints` are installed in `plugins/`.
+2. In `economy.yml`, ensure `currencies.money.enabled: true` (`provider: "VAULT"`) and `currencies.points.enabled: true` (`provider: "PLAYER_POINTS"`).
+3. Run `/ah reload` and use `/ah sell <price> [amount] points` or switch currencies in the Quantity GUI.
+
+---
+
+## MySQL / MariaDB Setup
+
+Edit `database.yml`:
+```yaml
+database:
+  type: "MYSQL" # or "MARIADB"
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    database: "auctionhouse"
+    username: "ah_user"
+    password: "strong_password"
+    use-ssl: false
+```
+
+---
+
+## Redis Multi-Server Sync Setup
+
+Edit `database.yml`:
+```yaml
+redis:
+  enabled: true
+  host: "127.0.0.1"
+  port: 6379
+  password: ""
+  channel: "auctionhouse:optimazed:events:v1"
+  lock-prefix: "ah:opt:lock:"
+  lock-ttl-ms: 5000
+```
+Set a unique `general.server-id` in `config.yml` on each backend server so servers ignore their own Pub/Sub echo while invalidating and refreshing caches on remote sales/cancellations/creations.
+
+> **zAuctionHouse Note**: `ZAuctionHouseAdapter` only interacts with verified public Bukkit plugin presence and never guesses undocumented internal Redis keys or database tables.
+
+---
+
+## Discord Webhooks
+
+Edit `notifications.yml`:
+```yaml
+discord:
+  enabled: true
+  webhook-url: "https://discord.com/api/webhooks/YOUR_ID/YOUR_TOKEN"
+  server-name: "Survival"
+```
+All webhook requests are dispatched asynchronously via `java.net.http.HttpClient` and webhook URLs are automatically redacted from logs.
+
+---
+
+## PlaceholderAPI Placeholders
+
+| Placeholder | Output |
+| :--- | :--- |
+| `%ah_active_listings%` | Total cached active listings |
+| `%ah_player_listings%` | Player's active listing count |
+| `%ah_player_sales%` | Player's completed sales count |
+| `%ah_player_purchases%` | Player's completed purchase count |
+| `%ah_balance%` | Player's formatted balance in default currency |
+| `%ah_currency%` | Default currency display name |
+| `%ah_pending_returns%` | Unclaimed items in player's recovery box |
+| `%ah_version%` | Installed plugin version |
+
+---
+
+## zMenu Integration
+
+1. Install **zMenu** alongside AuctionHouse Optimazed.
+2. Set `integrations.zmenu.enabled: true` in `config.yml`.
+3. Optionally set `integrations.zmenu.prefer-zmenu-main-gui: true` and `main-menu-name` to route `/ah` to a custom zMenu layout, or use `/ah zmenu <menuName>` while keeping the built-in GUI as default.
+
+---
+
+## Data Migration
+
+Place your portable `.json` or `.yml` migration file inside `plugins/AuctionHouseOptimazed/migrations/`.
+1. Preview safely without writing to the database:
+   `/ah migrate export.json --dry-run`
+2. Execute migration (creates an automatic pre-migration backup in `backups/`):
+   `/ah migrate export.json`
+
+---
+
+## Debug Mode & Test Data Generator
+
+- Toggle debug logging at runtime with `/ah debug` or in `config.yml` (`general.debug: true`) and tune scopes in `logging.yml` (`database`, `economy`, `lifecycle`, `gui`, `redis`). Sensitive passwords and webhook URLs are automatically redacted.
+- For staging servers, set `test-tools.allow-test-data-generator: true` in `config.yml` and run `/ah testdata 25`. Keep this `false` in production.
+
+---
+
+## Platform & Runtime Compatibility Matrix
+
+| Target / Subsystem | Status | Verification Scope |
+| :--- | :--- | :--- |
+| **JDK 25 Build + `--release 21` Bytecode** | Verified | Built & compiled cleanly with Temurin JDK 25 producing Java 21 class files |
+| **Paper 1.21.4 API + MockBukkit 4.0.0** | Tested | Automated JUnit 5 + MockBukkit suite executed against SQLite |
+| **SQLite (HikariCP + Migrations + CAS)** | Tested | Verified in automated unit & integration tests |
+| **MySQL / MariaDB** | Compiled / Implemented | JDBC drivers & HikariCP pool implemented; requires live DB server for runtime test |
+| **Redis (Jedis Pub/Sub + Distributed Lock)** | Compiled / Implemented | Jedis 5.2.0 client implemented; requires live Redis server for runtime test |
+| **Paper 1.21.x / 1.22.x / 26.1.2 / 26.4** | Targeted (Java 21 bytecode) | Compatible with Paper 1.21.4 baseline API; live server startup on 26.x requires testing on a Paper 26.x server running Java 25 |
+| **Folia** | Scheduler-ready (`folia-supported` omitted) | Uses Paper's `GlobalRegionScheduler`, `RegionScheduler`, `EntityScheduler`, and `AsyncScheduler`; `folia-supported: true` intentionally omitted from `plugin.yml` until tested on a live Folia server |

@@ -1,0 +1,25 @@
+title: "<aqua>Search AuctionHouse</aqua>"
+size: 27
+filler:
+  enabled: true
+  material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  anvil-search:
+    slot: 11
+    material: "ANVIL"
+    name: "<aqua><bold>Anvil / Text Search</bold></aqua>"
+    lore:
+      - "<gray>Search by item name, display name, or Material"
+  clear-search:
+    slot: 13
+    material: "MILK_BUCKET"
+    name: "<yellow>Clear Search Filter</yellow>"
+  quick-presets:
+    slot: 15
+    material: "NAME_TAG"
+    name: "<green>Quick Filter: Enchanted Items</green>"
+  back:
+    slot: 22
+    material: "OAK_DOOR"
+    name: "<yellow>Back to Main Auction</yellow>"

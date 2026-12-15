@@ -1,0 +1,17 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Whitelist Rules (used when filter-mode = WHITELIST)
+# ==============================================================================
+materials:
+  - DIAMOND
+  - EMERALD
+  - NETHERITE_INGOT
+  - GOLDEN_APPLE
+  - ENCHANTED_BOOK
+  - ELYTRA
+  - SHULKER_BOX
+
+name-contains: []
+lore-contains: []
+allowed-enchantments: []
+allowed-custom-model-data: []
+required-persistent-data-keys: []

@@ -1,0 +1,17 @@
+title: "<light_purple>Shulker Box Preview</light_purple>"
+size: 36
+filler:
+  enabled: true
+  material: "PURPLE_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  back:
+    slot: 31
+    material: "OAK_DOOR"
+    name: "<yellow>Back</yellow>"
+  info:
+    slot: 27
+    material: "PAPER"
+    name: "<aqua>Read-Only Preview</aqua>"
+    lore:
+      - "<gray>Contents cannot be modified here."

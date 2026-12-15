@@ -1,0 +1,100 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Economy & Multi-Currency Configuration
+# ==============================================================================
+default-currency: "money"
+allow-currency-selection: true
+
+currencies:
+  money:
+    enabled: true
+    provider: "VAULT"
+    display-name: "Dollars"
+    symbol: "$"
+    format: "${amount}"
+    decimals: 2
+    min-price: 1.0
+    max-price: 100000000.0
+    tax-enabled: true
+    seller-tax-override: -1.0
+    buyer-tax-override: -1.0
+
+  points:
+    enabled: true
+    provider: "PLAYER_POINTS"
+    display-name: "Points"
+    symbol: "pts"
+    format: "{amount} pts"
+    decimals: 0
+    min-price: 1.0
+    max-price: 1000000.0
+    tax-enabled: true
+    seller-tax-override: -1.0
+    buyer-tax-override: -1.0
+
+  coins:
+    enabled: false
+    provider: "COINS_ENGINE"
+    provider-currency-id: "coins"
+    display-name: "Coins"
+    symbol: "⛃"
+    format: "{amount} ⛃"
+    decimals: 2
+    min-price: 1.0
+    max-price: 10000000.0
+    tax-enabled: true
+    seller-tax-override: -1.0
+    buyer-tax-override: -1.0
+
+  tokens:
+    enabled: false
+    provider: "TOKEN_MANAGER"
+    display-name: "Tokens"
+    symbol: "T"
+    format: "{amount} Tokens"
+    decimals: 0
+    min-price: 1.0
+    max-price: 10000000.0
+    tax-enabled: true
+    seller-tax-override: -1.0
+    buyer-tax-override: -1.0
+
+  gems:
+    enabled: false
+    provider: "GEMS_ECONOMY"
+    provider-currency-id: "Gems"
+    display-name: "Gems"
+    symbol: "♦"
+    format: "{amount} ♦"
+    decimals: 2
+    min-price: 1.0
+    max-price: 10000000.0
+    tax-enabled: true
+    seller-tax-override: -1.0
+    buyer-tax-override: -1.0
+
+  xp:
+    enabled: true
+    provider: "EXPERIENCE_LEVELS"
+    display-name: "XP Levels"
+    symbol: "Lvl"
+    format: "{amount} XP Lvl"
+    decimals: 0
+    min-price: 1.0
+    max-price: 1000.0
+    tax-enabled: false
+    seller-tax-override: 0.0
+    buyer-tax-override: 0.0
+
+  emeralds:
+    enabled: false
+    provider: "ITEM_CURRENCY"
+    item-material: "EMERALD"
+    display-name: "Emeralds"
+    symbol: "Em"
+    format: "{amount} Emeralds"
+    decimals: 0
+    min-price: 1.0
+    max-price: 2304.0
+    tax-enabled: false
+    seller-tax-override: 0.0
+    buyer-tax-override: 0.0

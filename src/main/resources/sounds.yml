@@ -1,0 +1,38 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Sound Effects Configuration
+# ==============================================================================
+enabled: true
+
+sounds:
+  open-auction:
+    sound: "BLOCK_CHEST_OPEN"
+    volume: 0.8
+    pitch: 1.1
+  buy-item:
+    sound: "ENTITY_PLAYER_LEVELUP"
+    volume: 0.9
+    pitch: 1.2
+  sell-item:
+    sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+    volume: 0.9
+    pitch: 1.15
+  confirm:
+    sound: "UI_BUTTON_CLICK"
+    volume: 0.7
+    pitch: 1.2
+  cancel:
+    sound: "BLOCK_NOTE_BLOCK_BASS"
+    volume: 0.7
+    pitch: 0.8
+  expire:
+    sound: "BLOCK_BELL_USE"
+    volume: 0.7
+    pitch: 0.9
+  fail:
+    sound: "ENTITY_VILLAGER_NO"
+    volume: 0.8
+    pitch: 1.0
+  claim-return:
+    sound: "ENTITY_ITEM_PICKUP"
+    volume: 0.8
+    pitch: 1.1

@@ -1,0 +1,24 @@
+title: "<aqua>Item Recovery Box</aqua> <gray>({page}/{total_pages})</gray>"
+size: 54
+item-slots: [10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43]
+filler:
+  enabled: true
+  material: "GRAY_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  claim-all:
+    slot: 4
+    material: "HOPPER"
+    name: "<green><bold>Claim All Available</bold></green>"
+  previous-page:
+    slot: 45
+    material: "ARROW"
+    name: "<yellow>« Previous Page</yellow>"
+  back:
+    slot: 49
+    material: "OAK_DOOR"
+    name: "<yellow>Back</yellow>"
+  next-page:
+    slot: 53
+    material: "ARROW"
+    name: "<yellow>Next Page »</yellow>"

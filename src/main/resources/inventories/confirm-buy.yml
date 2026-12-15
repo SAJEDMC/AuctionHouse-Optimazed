@@ -1,0 +1,31 @@
+title: "<gold>Confirm Purchase</gold>"
+size: 27
+item-slot: 13
+filler:
+  enabled: true
+  material: "BLACK_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  confirm:
+    slot: 11
+    material: "LIME_WOOL"
+    name: "<green><bold>CONFIRM PURCHASE</bold></green>"
+    lore:
+      - "<gray>Item: <white>{amount}x {item}</white>"
+      - "<gray>Price: <gold>{price}</gold>"
+      - "<gray>Buyer Tax: <yellow>{buyer_tax}</yellow>"
+      - "<gray>Total Cost: <gold><bold>{total}</bold></gold>"
+      - ""
+      - "<green>Click to buy immediately!"
+  cancel:
+    slot: 15
+    material: "RED_WOOL"
+    name: "<red><bold>CANCEL</bold></red>"
+    lore:
+      - "<gray>Return to the AuctionHouse"
+  shulker-preview:
+    slot: 22
+    material: "SHULKER_BOX"
+    name: "<light_purple>Preview Shulker Contents</light_purple>"
+    lore:
+      - "<gray>Click to inspect contents safely"

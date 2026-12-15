@@ -1,0 +1,24 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Audit & Debug Logging Configuration
+# ==============================================================================
+logging:
+  log-to-database: true
+  log-to-file: true
+  file-name: "transactions.log"
+  redact-sensitive-fields: true
+  events:
+    listing-create: true
+    listing-cancel: true
+    listing-buy: true
+    economy-withdraw: true
+    economy-deposit: true
+    economy-refund: true
+    item-return: true
+    admin-action: true
+    transaction-failure: true
+  debug:
+    database: false
+    economy: false
+    lifecycle: false
+    gui: false
+    redis: false

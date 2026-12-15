@@ -1,0 +1,35 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Tax Configuration
+# ==============================================================================
+taxes:
+  enabled: true
+  # Global base tax applied in addition to or fallback for seller/buyer rates
+  global-rate-percent: 0.0
+  seller-rate-percent: 5.0
+  buyer-rate-percent: 2.0
+
+  min-tax: 0.0
+  max-tax: 50000.0
+
+  # Disable taxes for specific categories
+  exempt-categories:
+    - "food"
+
+  # Disable taxes for specific currency IDs
+  exempt-currencies:
+    - "xp"
+
+  # Permission-based tax overrides (lowest matching total rate wins)
+  permission-tiers:
+    vip:
+      permission: "auctionhouse.tax.vip"
+      seller-rate-percent: 2.5
+      buyer-rate-percent: 1.0
+    mvp:
+      permission: "auctionhouse.tax.mvp"
+      seller-rate-percent: 1.0
+      buyer-rate-percent: 0.5
+    zero:
+      permission: "auctionhouse.bypass.taxes"
+      seller-rate-percent: 0.0
+      buyer-rate-percent: 0.0

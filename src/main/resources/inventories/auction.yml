@@ -1,0 +1,113 @@
+title: "<gradient:#f59e0b:#fbbf24><bold>AuctionHouse</bold></gradient> <gray>({page}/{total_pages})</gray>"
+size: 54
+item-slots:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 37
+  - 38
+  - 39
+  - 40
+  - 41
+  - 42
+  - 43
+filler:
+  enabled: true
+  material: "GRAY_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  previous-page:
+    slot: 45
+    material: "ARROW"
+    name: "<yellow>« Previous Page</yellow>"
+    lore:
+      - "<gray>Go to page {prev_page}"
+  next-page:
+    slot: 53
+    material: "ARROW"
+    name: "<yellow>Next Page »</yellow>"
+    lore:
+      - "<gray>Go to page {next_page}"
+  search:
+    slot: 46
+    material: "COMPASS"
+    name: "<aqua>Search Listings</aqua>"
+    lore:
+      - "<gray>Current filter: <white>{search_query}</white>"
+      - "<yellow>Left-Click:</yellow> <gray>Anvil/Chat Search"
+      - "<yellow>Right-Click:</yellow> <gray>Clear Search"
+  categories:
+    slot: 47
+    material: "CHEST"
+    name: "<gold>Categories</gold>"
+    lore:
+      - "<gray>Selected: <white>{category}</white>"
+      - "<yellow>Click to browse categories"
+  sort:
+    slot: 48
+    material: "HOPPER"
+    name: "<light_purple>Sort Mode</light_purple>"
+    lore:
+      - "<gray>Current: <white>{sort_mode}</white>"
+      - "<yellow>Click to cycle sort order"
+  refresh:
+    slot: 49
+    material: "SUNFLOWER"
+    name: "<green>Refresh</green>"
+    lore:
+      - "<gray>Active Listings: <white>{active_count}</white>"
+      - "<yellow>Click to reload view"
+  player-listings:
+    slot: 50
+    material: "ENDER_CHEST"
+    name: "<gold>Your Listings & Returns</gold>"
+    lore:
+      - "<gray>Manage active, sold, expired, and cancelled listings"
+      - "<gray>Pending returns: <yellow>{pending_returns}</yellow>"
+  history:
+    slot: 51
+    material: "BOOK"
+    name: "<aqua>Purchase & Sales History</aqua>"
+    lore:
+      - "<gray>Inspect past transactions"
+  close:
+    slot: 52
+    material: "BARRIER"
+    name: "<red>Close Menu</red>"
+    lore:
+      - "<gray>Exit the AuctionHouse"
+  sell-hand:
+    slot: 4
+    material: "EMERALD"
+    name: "<green><bold>Sell Item / Bulk Sell</bold></green>"
+    lore:
+      - "<gray>Click with an item or use <yellow>/ah sell <price></yellow>"
+      - "<gray>Shift-Click to open Quantity / Bulk selector"
+listing-lore:
+  - ""
+  - "<gray>Seller: <white>{seller}</white>"
+  - "<gray>Quantity: <white>{amount}</white>"
+  - "<gray>Price: <gold>{price}</gold> <gray>({currency})</gray>"
+  - "<gray>Buyer Tax: <yellow>{buyer_tax}</yellow> <gray>| Total: <gold>{total_price}</gold>"
+  - "<gray>Expires in: <aqua>{time_left}</aqua>"
+  - ""
+  - "<green>Click to purchase"
+  - "{shulker_hint}"

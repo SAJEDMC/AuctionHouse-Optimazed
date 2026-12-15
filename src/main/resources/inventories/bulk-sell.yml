@@ -1,0 +1,20 @@
+title: "<green>Bulk Sell Confirmation</green>"
+size: 54
+item-slots: [10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34]
+filler:
+  enabled: true
+  material: "GRAY_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  confirm:
+    slot: 47
+    material: "LIME_WOOL"
+    name: "<green><bold>CONFIRM BULK SELL</bold></green>"
+    lore:
+      - "<gray>Items: <white>{item_count}</white> (<white>{stack_count} stacks</white>)"
+      - "<gray>Total Price: <gold>{total_price}</gold>"
+      - "<gray>Click any item above to exclude/include it"
+  cancel:
+    slot: 51
+    material: "RED_WOOL"
+    name: "<red><bold>CANCEL</bold></red>"

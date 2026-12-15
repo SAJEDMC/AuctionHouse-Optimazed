@@ -1,0 +1,41 @@
+title: "<gold>Select Quantity & Currency</gold>"
+size: 36
+item-slot: 13
+filler:
+  enabled: true
+  material: "GRAY_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  minus-16:
+    slot: 10
+    material: "RED_STAINED_GLASS"
+    name: "<red>-16</red>"
+  minus-1:
+    slot: 11
+    material: "ORANGE_STAINED_GLASS"
+    name: "<gold>-1</gold>"
+  plus-1:
+    slot: 15
+    material: "LIME_STAINED_GLASS"
+    name: "<green>+1</green>"
+  plus-16:
+    slot: 16
+    material: "GREEN_STAINED_GLASS"
+    name: "<dark_green>+16</dark_green>"
+  cycle-currency:
+    slot: 22
+    material: "SUNFLOWER"
+    name: "<gold>Currency: <white>{currency}</white></gold>"
+    lore:
+      - "<gray>Click to switch currency"
+  proceed:
+    slot: 30
+    material: "LIME_WOOL"
+    name: "<green><bold>PROCEED TO CONFIRM</bold></green>"
+    lore:
+      - "<gray>Selected Amount: <white>{amount}</white>"
+      - "<gray>Total Price: <gold>{price}</gold>"
+  cancel:
+    slot: 32
+    material: "RED_WOOL"
+    name: "<red>Cancel</red>"

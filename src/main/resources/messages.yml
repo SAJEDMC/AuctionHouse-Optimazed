@@ -1,0 +1,77 @@
+# ==============================================================================
+# AuctionHouse Optimazed - MiniMessage Messages
+# Supports MiniMessage tags, Hex (<#RRGGBB>), and Gradients (<gradient:#...:#...>)
+# ==============================================================================
+prefix: "<gradient:#f59e0b:#fbbf24><bold>AuctionHouse</bold></gradient> <dark_gray>»</dark_gray> "
+
+general:
+  no-permission: "<red>You do not have permission to do that.</red>"
+  player-only: "<red>This command can only be executed by a player.</red>"
+  reloaded: "<green>Configuration and language files reloaded in <white>{time}ms</white>.</green>"
+  invalid-number: "<red>Invalid number: <white>{input}</white>.</red>"
+  cooldown: "<yellow>Please wait a moment before clicking again.</yellow>"
+  feature-disabled: "<red>This feature is currently disabled.</red>"
+
+commands:
+  help-header: "<gradient:#f59e0b:#fde68a><bold>AuctionHouse Optimazed Commands</bold></gradient>"
+  help-lines:
+    - "<yellow>/ah</yellow> <gray>- Open the main AuctionHouse GUI"
+    - "<yellow>/ah sell <price> [amount] [currency]</yellow> <gray>- Sell the item in your hand"
+    - "<yellow>/ah bulksell <unitPrice> [currency]</yellow> <gray>- Open bulk sell confirmation for matching items"
+    - "<yellow>/ah search <query></yellow> <gray>- Search active listings"
+    - "<yellow>/ah listings</yellow> <gray>- View your active, sold, expired, and cancelled listings"
+    - "<yellow>/ah history</yellow> <gray>- View your purchase & sales history"
+    - "<yellow>/ah recover</yellow> <gray>- Claim expired or returned items"
+    - "<yellow>/ah admin</yellow> <gray>- Open Admin management GUI"
+    - "<yellow>/ah reload</yellow> <gray>- Reload configuration files"
+    - "<yellow>/ah migrate <source> [--dry-run]</yellow> <gray>- Migrate data from supported plugins"
+    - "<yellow>/ah testdata <count></yellow> <gray>- Generate test listings (when enabled)"
+
+sell:
+  no-item: "<red>You must hold an item in your main hand to sell it.</red>"
+  blacklisted: "<red>This item cannot be sold on the AuctionHouse.</red>"
+  not-whitelisted: "<red>This item is not on the AuctionHouse whitelist.</red>"
+  invalid-price: "<red>Price must be between <white>{min}</white> and <white>{max}</white>.</red>"
+  invalid-quantity: "<red>Invalid quantity! You only have <white>{available}</white> of that item.</red>"
+  limit-reached: "<red>You have reached your active listing limit (<white>{limit}</white>).</red>"
+  value-limit-reached: "<red>This listing would exceed your maximum total active value (<white>{max}</white>).</red>"
+  currency-unavailable: "<red>Currency <white>{currency}</white> is currently unavailable.</red>"
+  listed-success: "<green>Listed <white>{amount}x {item}</white> for <gold>{price}</gold> <gray>(Seller Tax: {tax}, Net: {net})</gray>.</green>"
+  bulk-listed-success: "<green>Bulk listed <white>{count}</white> stacks (<white>{total_items}</white> items) for <gold>{total_price}</gold>.</green>"
+  bulk-no-matches: "<yellow>No matching items found in your inventory for bulk selling.</yellow>"
+  cancelled-prepare: "<yellow>Listing creation cancelled. Your item was kept safe.</yellow>"
+
+buy:
+  listing-unavailable: "<red>This listing is no longer available (sold, cancelled, or expired).</red>"
+  cannot-buy-own: "<red>You cannot buy your own listing.</red>"
+  currency-mismatch: "<red>Currency mismatch: listing requires <white>{currency}</white>.</red>"
+  insufficient-funds: "<red>Insufficient funds! You need <gold>{total}</gold> but have <gold>{balance}</gold>.</red>"
+  inventory-full: "<yellow>Your inventory is full! Item was placed in your <white>/ah recover</white> mailbox.</yellow>"
+  purchase-success: "<green>Purchased <white>{amount}x {item}</white> for <gold>{total}</gold> <gray>(Tax: {tax})</gray>!</green>"
+  sold-notification: "<green><white>{buyer}</white> bought your <white>{amount}x {item}</white> for <gold>{price}</gold> <gray>(Payout: {net})</gray>!</green>"
+  payment-failed: "<red>Payment could not be completed. Transaction aborted safely.</red>"
+  recovery-queued: "<red>An error occurred during payout/delivery; transaction <white>{tx}</white> queued for admin recovery.</red>"
+
+cancel:
+  success: "<yellow>Cancelled listing for <white>{amount}x {item}</white>. Item returned.</yellow>"
+  success-mailbox: "<yellow>Cancelled listing. Your inventory was full, so the item was sent to <white>/ah recover</white>.</yellow>"
+  not-owner: "<red>You do not own this listing.</red>"
+  failed: "<red>Could not cancel listing because its state already changed.</red>"
+
+recovery:
+  pending-join-reminder: "<gold>You have <white>{count}</white> item(s) waiting in your recovery box! Use <yellow>/ah recover</yellow> to claim them.</gold>"
+  claimed-item: "<green>Claimed <white>{amount}x {item}</white> from recovery storage.</green>"
+  inventory-full: "<red>Make space in your inventory before claiming this item.</red>"
+  empty: "<gray>You have no items waiting to be recovered.</gray>"
+
+admin:
+  removed-listing: "<green>Removed listing <white>{id}</white> and queued item return to seller.</green>"
+  saga-resolved: "<green>Resolved transaction saga <white>{tx}</white> with action <white>{action}</white>.</green>"
+  debug-toggled: "<aqua>Debug mode is now <white>{state}</white>.</aqua>"
+  testdata-disabled: "<red>Test data generator is disabled in config.yml (test-tools.allow-test-data-generator).</red>"
+  testdata-created: "<green>Generated <white>{count}</white> synthetic test listings.</green>"
+
+search:
+  prompt: "<yellow>Type your search query in chat (or 'cancel' to abort):</yellow>"
+  cleared: "<gray>Search filter cleared.</gray>"
+  applied: "<green>Showing results for: <white>{query}</white></green>"

@@ -1,0 +1,11 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Item & Backup Storage Configuration
+# ==============================================================================
+storage:
+  # Item serialization format: PAPER_BYTES_BASE64 (lossless Paper ItemStack#serializeAsBytes)
+  serialization: "PAPER_BYTES_BASE64"
+  compress-nbt: true
+  backup-directory: "backups"
+  migration-backup-before-run: true
+  recovery-retention-days: 90
+  history-retention-days: 180

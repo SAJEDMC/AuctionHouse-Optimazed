@@ -1,0 +1,26 @@
+title: "<gold>Confirm Listing</gold>"
+size: 27
+item-slot: 13
+filler:
+  enabled: true
+  material: "BLACK_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  confirm:
+    slot: 11
+    material: "LIME_WOOL"
+    name: "<green><bold>CONFIRM LISTING</bold></green>"
+    lore:
+      - "<gray>Item: <white>{amount}x {item}</white>"
+      - "<gray>Price: <gold>{price}</gold> <gray>({currency})</gray>"
+      - "<gray>Duration: <aqua>{duration}</aqua>"
+      - "<gray>Seller Tax: <yellow>{seller_tax}</yellow>"
+      - "<gray>Expected Net Payout: <green><bold>{net_payout}</bold></green>"
+      - ""
+      - "<green>Click to publish listing!"
+  cancel:
+    slot: 15
+    material: "RED_WOOL"
+    name: "<red><bold>CANCEL</bold></red>"
+    lore:
+      - "<gray>Keep your item and cancel"

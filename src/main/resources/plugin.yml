@@ -1,0 +1,77 @@
+name: AuctionHouseOptimazed
+version: '${version}'
+main: com.sajedmc.auctionhouse.AuctionHouseOptimazed
+api-version: '1.21'
+authors: [ sajedmc ]
+description: Professional, high-performance, anti-dupe AuctionHouse plugin for Paper servers.
+softdepend:
+  - Vault
+  - PlayerPoints
+  - CoinsEngine
+  - TokenManager
+  - GemsEconomy
+  - PlaceholderAPI
+  - zMenu
+  - Essentials
+  - CMI
+  - XConomy
+  - LiteEco
+  - UltraEconomy
+  - TheNewEconomy
+  - EcoBits
+
+commands:
+  auctionhouse:
+    description: Main AuctionHouse Optimazed command
+    aliases: [ ah, auction ]
+    usage: /ah [help|sell|bulksell|search|listings|history|recover|admin|reload|migrate|testdata]
+    permission: auctionhouse.use
+
+permissions:
+  auctionhouse.use:
+    description: Allows opening and browsing the AuctionHouse
+    default: true
+  auctionhouse.sell:
+    description: Allows listing items for sale
+    default: true
+  auctionhouse.buy:
+    description: Allows purchasing items from the AuctionHouse
+    default: true
+  auctionhouse.cancel:
+    description: Allows cancelling your own active listings
+    default: true
+  auctionhouse.search:
+    description: Allows searching listings
+    default: true
+  auctionhouse.history:
+    description: Allows viewing personal sales and purchase history
+    default: true
+  auctionhouse.admin:
+    description: Grants access to the Admin GUI and moderation commands
+    default: op
+    children:
+      auctionhouse.admin.remove: true
+      auctionhouse.admin.reload: true
+      auctionhouse.admin.logs: true
+      auctionhouse.admin.recover: true
+  auctionhouse.admin.remove:
+    description: Allows admins to cancel or remove any listing
+    default: op
+  auctionhouse.admin.reload:
+    description: Allows reloading plugin configuration files
+    default: op
+  auctionhouse.admin.logs:
+    description: Allows viewing transaction logs and audit records
+    default: op
+  auctionhouse.admin.recover:
+    description: Allows managing stuck transaction sagas and item recovery
+    default: op
+  auctionhouse.bypass.limits:
+    description: Bypasses listing count, quantity, and value limits
+    default: op
+  auctionhouse.bypass.taxes:
+    description: Bypasses seller and buyer taxes
+    default: op
+  auctionhouse.debug:
+    description: Allows toggling and viewing debug diagnostics
+    default: op

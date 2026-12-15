@@ -1,0 +1,10 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Official Command Aliases
+# Registered via Paper LifecycleEvents.COMMANDS (Brigadier) without reflection
+# ==============================================================================
+primary: "auctionhouse"
+aliases:
+  - "ah"
+  - "auction"
+  - "auc"
+  - "market"

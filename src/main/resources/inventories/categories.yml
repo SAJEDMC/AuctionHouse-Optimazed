@@ -1,0 +1,11 @@
+title: "<gold>Auction Categories</gold>"
+size: 45
+filler:
+  enabled: true
+  material: "GRAY_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  back:
+    slot: 40
+    material: "OAK_DOOR"
+    name: "<yellow>Back to Main Auction</yellow>"

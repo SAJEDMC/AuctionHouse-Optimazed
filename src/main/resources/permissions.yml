@@ -1,0 +1,23 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Permission Limits & Role Tiers
+# ==============================================================================
+limits:
+  default:
+    max-listings: 10
+    max-quantity: 64
+    max-total-value: 100000000.0
+    duration-seconds: 86400
+
+  tiers:
+    vip:
+      permission: "auctionhouse.tier.vip"
+      max-listings: 20
+      max-quantity: 128
+      max-total-value: 250000000.0
+      duration-seconds: 172800
+    mvp:
+      permission: "auctionhouse.tier.mvp"
+      max-listings: 40
+      max-quantity: 256
+      max-total-value: 1000000000.0
+      duration-seconds: 259200

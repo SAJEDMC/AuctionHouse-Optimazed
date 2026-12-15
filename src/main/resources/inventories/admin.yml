@@ -1,0 +1,40 @@
+title: "<red><bold>AuctionHouse Admin</bold></red> <gray>({tab})</gray>"
+size: 54
+item-slots: [10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43]
+filler:
+  enabled: true
+  material: "RED_STAINED_GLASS_PANE"
+  name: " "
+buttons:
+  tab-listings:
+    slot: 1
+    material: "CHEST"
+    name: "<gold>All Active Listings</gold>"
+  tab-suspicious:
+    slot: 2
+    material: "SPYGLASS"
+    name: "<yellow>Suspicious Listings</yellow>"
+  tab-transactions:
+    slot: 3
+    material: "BOOK"
+    name: "<aqua>Transaction Logs</aqua>"
+  tab-sagas:
+    slot: 4
+    material: "ANVIL"
+    name: "<red>Recovery / Stuck Sagas</red>"
+  search:
+    slot: 7
+    material: "COMPASS"
+    name: "<aqua>Search Admin View</aqua>"
+  previous-page:
+    slot: 45
+    material: "ARROW"
+    name: "<yellow>« Previous Page</yellow>"
+  close:
+    slot: 49
+    material: "BARRIER"
+    name: "<red>Close</red>"
+  next-page:
+    slot: 53
+    material: "ARROW"
+    name: "<yellow>Next Page »</yellow>"

@@ -1,0 +1,225 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Categories Configuration
+# ==============================================================================
+categories:
+  all:
+    display-name: "<gold><bold>All Listings</bold></gold>"
+    icon: "NETHER_STAR"
+    slot: 10
+    order: 0
+    include-all: true
+
+  blocks:
+    display-name: "<yellow>Blocks</yellow>"
+    icon: "GRASS_BLOCK"
+    slot: 11
+    order: 1
+    match-blocks: true
+    materials:
+      - STONE
+      - COBBLESTONE
+      - DIRT
+      - SAND
+      - GRAVEL
+      - OBSIDIAN
+      - DEEPSLATE
+
+  building:
+    display-name: "<gold>Building</gold>"
+    icon: "BRICKS"
+    slot: 12
+    order: 2
+    materials:
+      - OAK_PLANKS
+      - SPRUCE_PLANKS
+      - BIRCH_PLANKS
+      - DARK_OAK_PLANKS
+      - BRICKS
+      - STONE_BRICKS
+      - QUARTZ_BLOCK
+      - GLASS
+      - WHITE_CONCRETE
+      - TERRACOTTA
+
+  decoration:
+    display-name: "<light_purple>Decoration</light_purple>"
+    icon: "PAINTING"
+    slot: 13
+    order: 3
+    materials:
+      - PAINTING
+      - ITEM_FRAME
+      - GLOW_ITEM_FRAME
+      - FLOWER_POT
+      - LANTERN
+      - SOUL_LANTERN
+      - ARMOR_STAND
+      - BEACON
+      - SHULKER_BOX
+
+  farming:
+    display-name: "<green>Farming</green>"
+    icon: "WHEAT"
+    slot: 14
+    order: 4
+    materials:
+      - WHEAT
+      - WHEAT_SEEDS
+      - CARROT
+      - POTATO
+      - BEETROOT
+      - SUGAR_CANE
+      - PUMPKIN
+      - MELON
+      - BONE_MEAL
+      - NETHER_WART
+
+  food:
+    display-name: "<aqua>Food</aqua>"
+    icon: "GOLDEN_APPLE"
+    slot: 15
+    order: 5
+    match-edible: true
+    materials:
+      - BREAD
+      - COOKED_BEEF
+      - GOLDEN_APPLE
+      - ENCHANTED_GOLDEN_APPLE
+      - GOLDEN_CARROT
+      - COOKED_PORKCHOP
+
+  ores:
+    display-name: "<gray>Ores</gray>"
+    icon: "DIAMOND_ORE"
+    slot: 16
+    order: 6
+    material-suffixes:
+      - "_ORE"
+    materials:
+      - ANCIENT_DEBRIS
+      - RAW_IRON
+      - RAW_GOLD
+      - RAW_COPPER
+
+  minerals:
+    display-name: "<aqua>Minerals</aqua>"
+    icon: "DIAMOND"
+    slot: 19
+    order: 7
+    materials:
+      - COAL
+      - IRON_INGOT
+      - GOLD_INGOT
+      - COPPER_INGOT
+      - DIAMOND
+      - EMERALD
+      - LAPIS_LAZULI
+      - REDSTONE
+      - QUARTZ
+      - AMETHYST_SHARD
+      - NETHERITE_INGOT
+      - NETHERITE_SCRAP
+
+  combat:
+    display-name: "<red>Combat</red>"
+    icon: "SHIELD"
+    slot: 20
+    order: 8
+    materials:
+      - SHIELD
+      - TOTEM_OF_UNDYING
+      - ENDER_PEARL
+      - FIREWORK_ROCKET
+      - ARROW
+      - SPECTRAL_ARROW
+      - TIPPED_ARROW
+
+  weapons:
+    display-name: "<dark_red>Weapons</dark_red>"
+    icon: "DIAMOND_SWORD"
+    slot: 21
+    order: 9
+    material-suffixes:
+      - "_SWORD"
+      - "_AXE"
+    materials:
+      - BOW
+      - CROSSBOW
+      - TRIDENT
+      - MACE
+
+  armor:
+    display-name: "<blue>Armor</blue>"
+    icon: "DIAMOND_CHESTPLATE"
+    slot: 22
+    order: 10
+    material-suffixes:
+      - "_HELMET"
+      - "_CHESTPLATE"
+      - "_LEGGINGS"
+      - "_BOOTS"
+    materials:
+      - ELYTRA
+      - TURTLE_HELMET
+
+  tools:
+    display-name: "<dark_aqua>Tools</dark_aqua>"
+    icon: "DIAMOND_PICKAXE"
+    slot: 23
+    order: 11
+    material-suffixes:
+      - "_PICKAXE"
+      - "_SHOVEL"
+      - "_HOE"
+    materials:
+      - FISHING_ROD
+      - FLINT_AND_STEEL
+      - SHEARS
+      - BRUSH
+
+  enchantments:
+    display-name: "<light_purple>Enchantments</light_purple>"
+    icon: "ENCHANTED_BOOK"
+    slot: 24
+    order: 12
+    match-enchanted: true
+    materials:
+      - ENCHANTED_BOOK
+      - EXPERIENCE_BOTTLE
+
+  potions:
+    display-name: "<magenta>Potions</magenta>"
+    icon: "POTION"
+    slot: 25
+    order: 13
+    materials:
+      - POTION
+      - SPLASH_POTION
+      - LINGERING_POTION
+      - BREWING_STAND
+      - BLAZE_POWDER
+
+  redstone:
+    display-name: "<dark_red>Redstone</dark_red>"
+    icon: "REDSTONE"
+    slot: 28
+    order: 14
+    materials:
+      - REDSTONE
+      - REDSTONE_BLOCK
+      - REDSTONE_TORCH
+      - REPEATER
+      - COMPARATOR
+      - PISTON
+      - STICKY_PISTON
+      - OBSERVER
+      - HOPPER
+      - DISPENSER
+      - DROPPER
+
+  miscellaneous:
+    display-name: "<white>Miscellaneous</white>"
+    icon: "CHEST"
+    slot: 34
+    order: 99
+    fallback: true

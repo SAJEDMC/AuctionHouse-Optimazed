@@ -1,0 +1,47 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Unified Notifications & Discord Webhooks
+# ==============================================================================
+channels:
+  chat: true
+  title: false
+  subtitle: false
+  actionbar: true
+  sound: true
+
+offline-notifications:
+  enabled: true
+  deliver-delay-ticks: 40
+  max-stored-per-player: 50
+
+discord:
+  enabled: false
+  webhook-url: ""
+  username: "AuctionHouse Optimazed"
+  avatar-url: ""
+  server-name: "Main Survival"
+  timeout-ms: 5000
+  events:
+    listing-created:
+      enabled: true
+      color: 16098851 # Amber
+      title: "New Auction Listing"
+    listing-sold:
+      enabled: true
+      color: 2278750 # Green
+      title: "Auction Sold"
+    listing-purchased:
+      enabled: false
+      color: 3447003 # Blue
+      title: "Auction Purchased"
+    listing-cancelled:
+      enabled: true
+      color: 15105570 # Orange
+      title: "Auction Cancelled"
+    listing-expired:
+      enabled: false
+      color: 9807270 # Gray
+      title: "Auction Expired"
+    admin-action:
+      enabled: true
+      color: 15158332 # Red
+      title: "Admin Moderation Action"

@@ -1,0 +1,42 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Database & Redis Configuration
+# ==============================================================================
+database:
+  # Supported types: SQLITE, MYSQL, MARIADB
+  type: "SQLITE"
+
+  sqlite:
+    file: "auctionhouse.db"
+
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    database: "auctionhouse"
+    username: "root"
+    password: "change_me"
+    use-ssl: false
+    properties:
+      cachePrepStmts: "true"
+      prepStmtCacheSize: "250"
+      prepStmtCacheSqlLimit: "2048"
+      useServerPrepStmts: "true"
+
+  pool:
+    maximum-pool-size: 10
+    minimum-idle: 2
+    connection-timeout-ms: 10000
+    idle-timeout-ms: 600000
+    max-lifetime-ms: 1800000
+    query-timeout-seconds: 10
+
+redis:
+  enabled: false
+  host: "127.0.0.1"
+  port: 6379
+  password: ""
+  database: 0
+  ssl: false
+  channel: "auctionhouse:optimazed:events:v1"
+  lock-prefix: "ah:opt:lock:"
+  lock-ttl-ms: 5000
+  timeout-ms: 3000

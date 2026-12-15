@@ -1,0 +1,138 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.6.1'
+}
+
+group = 'com.sajedmc.auctionhouse'
+version = project.property('pluginVersion')
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+    maven {
+        name = 'placeholderapi'
+        url = 'https://repo.helpch.at/releases/'
+    }
+    maven {
+        name = 'rosewood'
+        url = 'https://repo.rosewooddev.io/repository/public/'
+    }
+    maven {
+        name = 'nightexpress'
+        url = 'https://repo.nightexpressdev.com/releases/'
+    }
+    maven {
+        name = 'groupez'
+        url = 'https://repo.groupez.dev/releases'
+    }
+    maven {
+        name = 'codemc'
+        url = 'https://repo.codemc.io/repository/maven-public/'
+    }
+    maven {
+        name = 'jitpack'
+        url = 'https://jitpack.io'
+    }
+}
+
+dependencies {
+    // Paper API 1.21.4 baseline (compileOnly)
+    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+
+    // Economy & Plugin Integrations (compileOnly - never shaded)
+    compileOnly('com.github.MilkBowl:VaultAPI:1.7.1') {
+        exclude group: 'org.bukkit', module: 'bukkit'
+        exclude group: 'org.spigotmc', module: 'spigot-api'
+    }
+    compileOnly('me.clip:placeholderapi:2.12.3') {
+        exclude group: 'org.bukkit', module: 'bukkit'
+        exclude group: 'org.spigotmc', module: 'spigot-api'
+    }
+    compileOnly('org.black_ixx:playerpoints:3.3.5') {
+        transitive = false
+    }
+    compileOnly('fr.maxlego08.menu:zmenu-api:1.1.2.1') {
+        transitive = false
+    }
+
+    // Runtime dependencies (bundled in universal JAR)
+    implementation 'com.zaxxer:HikariCP:6.2.1'
+    implementation 'org.xerial:sqlite-jdbc:3.49.1.0'
+    implementation 'com.mysql:mysql-connector-j:9.2.0'
+    implementation 'org.mariadb.jdbc:mariadb-java-client:3.5.2'
+    implementation 'redis.clients:jedis:5.2.0'
+
+    // Testing dependencies
+    testImplementation 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.0.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation('com.github.MilkBowl:VaultAPI:1.7.1') {
+        exclude group: 'org.bukkit', module: 'bukkit'
+        exclude group: 'org.spigotmc', module: 'spigot-api'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(21)
+    options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:unchecked'])
+}
+
+processResources {
+    def props = [version: version]
+    inputs.properties(props)
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand(props)
+    }
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+        showStandardStreams = false
+    }
+}
+
+tasks.jar {
+    archiveClassifier.set('thin')
+}
+
+tasks.shadowJar {
+    archiveBaseName.set('AuctionHouse-Optimazed')
+    archiveVersion.set(project.version.toString())
+    archiveClassifier.set('')
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+    // Preserve JDBC ServiceLoader files (META-INF/services/java.sql.Driver, etc.)
+    mergeServiceFiles()
+
+    // Relocate shaded runtime libraries without touching JDBC drivers/native libs
+    relocate 'com.zaxxer.hikari', 'com.sajedmc.auctionhouse.libs.hikari'
+    relocate 'redis.clients.jedis', 'com.sajedmc.auctionhouse.libs.jedis'
+    relocate 'org.apache.commons.pool2', 'com.sajedmc.auctionhouse.libs.pool2'
+    relocate 'org.json', 'com.sajedmc.auctionhouse.libs.json'
+
+    // Exclude duplicate signature files & unnecessary metadata
+    exclude 'META-INF/*.SF'
+    exclude 'META-INF/*.DSA'
+    exclude 'META-INF/*.RSA'
+    exclude 'META-INF/versions/*/module-info.class'
+    exclude 'module-info.class'
+}
+
+tasks.assemble {
+    dependsOn tasks.shadowJar
+}

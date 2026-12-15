@@ -1,0 +1,43 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Blacklist Rules (used when filter-mode = BLACKLIST)
+# ==============================================================================
+materials:
+  - BEDROCK
+  - BARRIER
+  - COMMAND_BLOCK
+  - CHAIN_COMMAND_BLOCK
+  - REPEATING_COMMAND_BLOCK
+  - STRUCTURE_BLOCK
+  - JIGSAW
+  - DEBUG_STICK
+  - SPAWNER
+  - KNOWLEDGE_BOOK
+  - LIGHT
+
+name-contains:
+  - "[Soulbound]"
+  - "Admin Item"
+
+lore-contains:
+  - "Untradeable"
+  - "Soulbound"
+  - "Cannot be auctioned"
+
+enchantments:
+  # Block items containing specific enchantment keys (e.g., minecraft:binding_curse)
+  blocked: []
+
+custom-model-data:
+  blocked: []
+
+item-flags:
+  # Block items with specific ItemFlag names (e.g., HIDE_UNBREAKABLE)
+  blocked: []
+
+persistent-data-keys:
+  # Block items containing any of these PDC namespaced keys (namespace:key)
+  blocked:
+    - "auctionhouse:soulbound"
+    - "custom:untradeable"
+
+exact-items: []

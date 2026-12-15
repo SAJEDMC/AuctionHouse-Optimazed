@@ -1,0 +1,82 @@
+# ==============================================================================
+# AuctionHouse Optimazed - Main Configuration
+# ==============================================================================
+general:
+  # Supported display modes: MINIMESSAGE
+  message-format: MINIMESSAGE
+  debug: false
+  server-id: "survival-1"
+  language: "en"
+  # Item filter mode: BLACKLIST or WHITELIST
+  filter-mode: "BLACKLIST"
+
+listing:
+  default-duration-seconds: 86400 # 24 hours
+  max-active-per-player: 10
+  max-quantity-per-listing: 64
+  max-total-active-value: 100000000.0
+  allow-bulk-sell: true
+  allow-partial-stack-sell: true
+  allow-shulker-preview: true
+  require-sell-confirmation: true
+  require-buy-confirmation: true
+
+price-limits:
+  global-min: 1.0
+  global-max: 100000000.0
+  # Optional per-material price limits (total listing price)
+  materials:
+    DIAMOND:
+      min: 10.0
+      max: 1000000.0
+    NETHERITE_INGOT:
+      min: 100.0
+      max: 5000000.0
+    ELYTRA:
+      min: 500.0
+      max: 25000000.0
+
+expiration:
+  check-interval-seconds: 30
+  auto-return-online: true
+  notify-on-join: true
+  # Duration overrides by permission (longest matching wins)
+  permission-durations:
+    vip:
+      permission: "auctionhouse.duration.vip"
+      duration-seconds: 172800 # 48 hours
+    mvp:
+      permission: "auctionhouse.duration.mvp"
+      duration-seconds: 259200 # 72 hours
+  # Optional category duration overrides
+  category-durations:
+    weapons: 129600
+    armor: 129600
+
+cache:
+  listings-ttl-seconds: 30
+  player-data-ttl-seconds: 60
+  categories-ttl-seconds: 300
+  max-cached-listings: 5000
+
+security:
+  click-cooldown-ms: 250
+  purchase-lock-timeout-ms: 5000
+  reverify-item-integrity: true
+  prevent-damaged-anvils: false
+  max-item-nbt-bytes: 65536
+
+integrations:
+  zmenu:
+    enabled: true
+    prefer-zmenu-main-gui: false
+    main-menu-name: "auctionhouse_main"
+  placeholderapi:
+    enabled: true
+  zauctionhouse:
+    # Only uses verified public API/data adapters when explicitly configured
+    adapter-enabled: false
+
+test-tools:
+  # Must NEVER auto-run on production servers
+  allow-test-data-generator: false
